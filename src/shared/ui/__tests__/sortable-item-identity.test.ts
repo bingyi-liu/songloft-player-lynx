@@ -4,7 +4,6 @@ import ts from 'typescript'
 import { expect, test } from 'vitest'
 
 const files = [
-  'src/features/library/widgets/LibraryViewEditor.tsx',
   'src/features/jsplugin/widgets/PluginNavigationSettings.tsx',
   'src/features/playlist/widgets/PlaylistsView.tsx',
   'src/features/playlist/pages/PlaylistDetailPage.tsx',

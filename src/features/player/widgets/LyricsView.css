@@ -81,24 +81,40 @@
   padding: var(--space-4) 0;
 }
 
+/* A lyric row owns the vertical rhythm and the active/inactive fade. Keeping the
+   row geometry identical for the active and inactive states is what stops the
+   list from jumping when the highlighted line changes: no font-size, weight or
+   padding swap — only color and opacity transition. */
+.player-lyrics__row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  padding: var(--space-1) var(--space-4);
+  opacity: 0.55;
+  transition: opacity var(--duration-normal) var(--ease-default);
+}
+
+.player-lyrics__row--active {
+  opacity: 1;
+}
+
+.player-lyrics__row--note {
+  padding: var(--space-1) 0;
+}
+
 .player-lyrics__line {
   color: var(--player-secondary);
-  font-size: var(--font-callout);
+  font-size: var(--font-headline);
+  font-weight: var(--weight-medium);
+  line-height: 1.35;
   text-align: center;
-  padding: var(--space-2) 0;
+  transition: color var(--duration-normal) var(--ease-default);
 }
 
 .player-lyrics__line--active {
   color: var(--player-lyric-active);
-  font-size: var(--font-title3);
-  font-weight: var(--weight-bold);
-}
-
-/* Empty-line note glyph: center the icon within the line's row. */
-.player-lyrics__line--note {
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 
 /* ── Word-level highlight + translation/romanization ── */
@@ -106,7 +122,14 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: var(--space-2) 0;
+  align-self: stretch;
+  padding: var(--space-1) var(--space-4);
+  opacity: 0.55;
+  transition: opacity var(--duration-normal) var(--ease-default);
+}
+
+.player-lyrics__line-group--active {
+  opacity: 1;
 }
 
 .player-lyrics__words-row {
@@ -114,12 +137,12 @@
   flex-direction: row;
   flex-wrap: wrap;
   justify-content: center;
-  padding: var(--space-2) 0;
+  padding: 0;
 }
 
 .player-lyrics__word {
   color: var(--player-secondary);
-  font-size: var(--font-callout);
+  font-size: var(--font-headline);
 }
 
 .player-lyrics__word--active {
@@ -134,15 +157,19 @@
 .player-lyrics__translation {
   color: var(--player-secondary);
   font-size: var(--font-footnote);
+  line-height: 1.3;
   text-align: center;
-  margin-top: var(--space-1);
+  margin-top: var(--space-half);
+  transition: color var(--duration-normal) var(--ease-default);
 }
 
 .player-lyrics__romanization {
   color: var(--player-secondary);
   font-size: var(--font-caption1);
+  line-height: 1.25;
   text-align: center;
-  margin-bottom: var(--space-1);
+  margin-bottom: var(--space-half);
+  transition: color var(--duration-normal) var(--ease-default);
 }
 
 /* ── "Back to current line" floating button ──

@@ -9,7 +9,6 @@ import { useLyricStore } from '../../player/store/lyric-store.js'
 import { resetShortcutBindings, webShortcuts } from '../../player/data/web-shortcuts.js'
 import { SHORTCUT_ACTIONS, shortcutLabel } from '../../player/domain/shortcut-bindings.js'
 import { hasPlaybackKeys } from '../../../native/web-playback-keys.js'
-import { MINI_PLAYER_CONTROLS, changeMiniPlayerControls, loadMiniPlayerControls, miniPlayerControls } from '../../player/data/mini-player-controls.js'
 import { getSettingsApi } from '../api/index.js'
 import { subscribePreferencesApplied } from '../../../core/storage/user-preference-events.js'
 import { changeLyricsScreenAwake, loadLyricsScreenAwake, lyricsScreenAwake } from '../data/lyrics-screen-awake.js'
@@ -77,8 +76,6 @@ export function PlaybackPage() {
     return () => { stop(); webShortcuts.setState({ recording: null }) }
   }, [])
   const { t } = useTranslation()
-  const miniControls = useSyncExternalStore(miniPlayerControls.subscribe, () => miniPlayerControls.getState().mode)
-  useEffect(() => { void loadMiniPlayerControls() }, [])
   const songTitleScrolling = useSyncExternalStore(subscribeSongTitleScrolling, getSongTitleScrolling)
   const lyricsKeepScreenOn = useSyncExternalStore(lyricsScreenAwake.subscribe, () => lyricsScreenAwake.getState().enabled)
   useEffect(() => { void loadLyricsScreenAwake() }, [])
@@ -222,16 +219,6 @@ export function PlaybackPage() {
         />
       </SettingsSection>
 
-      <SettingsSection title={t('settings.miniPlayerControls')}>
-        {MINI_PLAYER_CONTROLS.map(mode => <SettingsRow
-          key={mode}
-          title={t(`settings.miniControls_${mode}`)}
-          selected={miniControls === mode}
-          trailingIcon={miniControls === mode ? 'check' : undefined}
-          onTap={() => changeMiniPlayerControls(mode)}
-          testId={`mini-controls-${mode}`}
-        />)}
-      </SettingsSection>
 
       {hasPlaybackKeys() && <SettingsSection title={t('settings.keyboardShortcuts')}>
         <SwitchRow

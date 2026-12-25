@@ -1,6 +1,6 @@
-import type { LibraryViewKey } from '../domain/library-views.js'
+import type { LibraryTab } from '../domain/library-tabs.js'
 
-type LibrarySearch = { view?: LibraryViewKey }
+type LibrarySearch = { tab?: LibraryTab }
 
 let last: LibrarySearch = {}
 

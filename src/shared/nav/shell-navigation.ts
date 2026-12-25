@@ -131,6 +131,7 @@ export function showsMiniPlayer(pathname: string): boolean {
     || pathname === '/library'
     || pathname.startsWith('/library/')
     || pathname.startsWith('/playlists/')
+    || pathname.startsWith('/discover/')
 }
 
 /**

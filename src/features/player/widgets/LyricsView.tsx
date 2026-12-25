@@ -110,17 +110,30 @@ export function LyricsView({ visible = true }: { visible?: boolean }) {
   const checkingBounds = useRef(false)
   const followRevision = useRef(0)
   const touchStart = useRef<{ x: number; y: number } | undefined>(undefined)
+  // The song whose active line has already been centred. A new song jumps
+  // straight to its current line; `smooth` is only for line changes within the
+  // same song (and the "back to current" button), so a song swap never animates
+  // through the whole lyric sheet from the top.
+  const centeredSongRef = useRef<number | undefined>(undefined)
+  const hasCenteredRef = useRef(false)
+  // `scrollIntoView({ behavior: 'smooth' })` fires a burst of scroll events.
+  // While that programmatic animation is running, ignore the bounds check —
+  // otherwise the active line being momentarily off-centre would look like a
+  // user scroll and disable auto-follow. Touch/wheel gestures still pause
+  // following immediately via their own handlers.
+  const programmaticScrollUntil = useRef(0)
   const songId = currentSong?.id
 
-  const scrollToCurrent = useCallback(() => {
+  const scrollToCurrent = useCallback((smooth = true) => {
     followRevision.current++
     following.current = true
     setUserScrolled(false)
     if (currentIndex < 0 || !activeLineRef.current) return
+    if (smooth) programmaticScrollUntil.current = Date.now() + 1200
     try {
       activeLineRef.current.invoke({
         method: 'scrollIntoView',
-        params: { scrollIntoViewOptions: { block: 'center', behavior: 'none' } },
+        params: { scrollIntoViewOptions: { block: 'center', behavior: smooth ? 'smooth' : 'none' } },
       }).exec()
     } catch (_) { /* no-op in test env */ }
   }, [currentIndex])
@@ -132,8 +145,12 @@ export function LyricsView({ visible = true }: { visible?: boolean }) {
   }, [songId])
 
   useEffect(() => {
-    if (visible && following.current) scrollToCurrent()
-  }, [songId, scrollToCurrent, visible])
+    if (!visible || !following.current || currentIndex < 0) return
+    const smooth = hasCenteredRef.current && centeredSongRef.current === songId
+    hasCenteredRef.current = true
+    centeredSongRef.current = songId
+    scrollToCurrent(smooth)
+  }, [songId, currentIndex, scrollToCurrent, visible])
 
   // Gesture events distinguish a user scroll from the scrollIntoView animation.
   const pauseFollowing = () => {
@@ -157,6 +174,7 @@ export function LyricsView({ visible = true }: { visible?: boolean }) {
   const onScroll = () => {
     const viewport = viewportRef.current
     const active = activeLineRef.current
+    if (Date.now() < programmaticScrollUntil.current) return
     if (!following.current || checkingBounds.current || !viewport || !active) return
     checkingBounds.current = true
     const revision = followRevision.current
@@ -250,14 +268,14 @@ export function LyricsView({ visible = true }: { visible?: boolean }) {
           const hasWords = active && line.words && line.words.length > 0
 
           if (!line.text && !hasWords) {
-            const cls = active
-              ? 'player-lyrics__line player-lyrics__line--active player-lyrics__line--note'
-              : 'player-lyrics__line player-lyrics__line--note'
+            const rowCls = active
+              ? 'player-lyrics__row player-lyrics__row--active player-lyrics__row--note'
+              : 'player-lyrics__row player-lyrics__row--note'
             return (
               <view
                 key={`${index}:${line.timeMs}`}
                 ref={active ? activeLineRef : null}
-                className={cls}
+                className={rowCls}
                 bindtap={synced ? () => seekToLine(line) : undefined}
                 accessibility-element={true}
                 accessibility-label={t('player.lyricJumpLine')}
@@ -273,17 +291,20 @@ export function LyricsView({ visible = true }: { visible?: boolean }) {
 
           const hasExtra = translation || romanization || hasWords
           if (!hasExtra) {
-            const cls = active
+            const rowCls = active
+              ? 'player-lyrics__row player-lyrics__row--active'
+              : 'player-lyrics__row'
+            const lineCls = active
               ? 'player-lyrics__line player-lyrics__line--active'
               : 'player-lyrics__line'
             return (
               <view
                 key={`${index}:${line.timeMs}`}
                 ref={active ? activeLineRef : null}
-                className={cls}
+                className={rowCls}
                 bindtap={synced ? () => seekToLine(line) : undefined}
               >
-                <text className={cls}>{line.text}</text>
+                <text className={lineCls}>{line.text}</text>
               </view>
             )
           }
@@ -321,7 +342,7 @@ export function LyricsView({ visible = true }: { visible?: boolean }) {
         ? (
           <view
             className='player-lyrics__back-to-current'
-            bindtap={scrollToCurrent}
+            bindtap={() => scrollToCurrent(true)}
             accessibility-element={true}
             accessibility-label={t('common.backToCurrent')}
             data-testid='lyrics-back-to-current'

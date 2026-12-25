@@ -1,5 +1,6 @@
 export { LibraryLayout } from './pages/LibraryLayout.js'
-export { LibraryPage } from './pages/LibraryPage.js'
+export { LibraryHomePage } from './pages/LibraryHomePage.js'
+export { LibraryPlaylistsPage } from './pages/LibraryPlaylistsPage.js'
 export { CategorySongsPage } from './pages/CategorySongsPage.js'
 export { TagSongsPage } from './pages/TagSongsPage.js'
 export { FolderContentPage } from './pages/FolderContentPage.js'

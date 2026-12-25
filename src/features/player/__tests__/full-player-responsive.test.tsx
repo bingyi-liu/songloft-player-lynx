@@ -301,20 +301,17 @@ describe('resolved sizes reach the elements', () => {
   })
 })
 
-describe('the header states what the screen is only where there is room', () => {
-  test('wide shows "Now Playing"', async () => {
-    const { queryByText } = await renderAt(1200, TALL, 'desktop')
-    expect(queryByText('Now Playing')).toBeInTheDocument()
-    expect(queryByText('Mock Album')).toHaveClass('song-metadata-link')
-  })
-
-  test('narrow shows the album instead', async () => {
-    // The song title is directly under the cover there, so repeating it in the header
-    // would waste the only line available.
-    const { queryByText } = await renderAt(390, 844, 'mobile')
-    expect(queryByText('Mock Album')).toBeInTheDocument()
-    expect(queryByText('Now Playing')).not.toBeInTheDocument()
-  })
+describe('top bar keeps only the device switch between close and more', () => {
+  for (const [width, height, breakpoint] of [[1200, TALL, 'desktop'], [390, 844, 'mobile']] as const) {
+    test(`${breakpoint} has no album or now-playing text in the top bar`, async () => {
+      const { getByTestId } = await renderAt(width, height, breakpoint)
+      const topbar = getByTestId('full-player-topbar')
+      expect(topbar.textContent).not.toContain('Now Playing')
+      expect(topbar.textContent).not.toContain('Mock Album')
+      expect(topbar.querySelector('.full-player__topbar-center')).not.toBeNull()
+      expect(topbar.querySelector('.full-player__topbar-end')).not.toBeNull()
+    })
+  }
 })
 
 /**

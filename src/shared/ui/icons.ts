@@ -88,6 +88,8 @@ export type IconName =
   | 'maximize'
   | 'minimize'
   | 'loader'
+  | 'speaker'
+  | 'phone'
 
 /** Shared stroke attributes for line icons — Muse §4.5 stroke-width 1.6. */
 function stroke(color: string): string {
@@ -494,6 +496,17 @@ const ICONS: Record<IconName, (color: string) => string> = {
     `<path d="M16.3 16.3l2.1 2.1" ${stroke(c)}/>` +
     `<path d="M5.6 18.4l2.1-2.1" ${stroke(c)}/>` +
     `<path d="M16.3 7.7l2.1-2.1" ${stroke(c)}/>`,
+
+  // Speaker: smart speaker device (cast target chip / 切换设备 rows).
+  speaker: (c) =>
+    `<rect x="5.5" y="2.5" width="13" height="19" rx="3" ${stroke(c)}/>` +
+    `<circle cx="12" cy="14.5" r="3.6" ${stroke(c)}/>` +
+    `<circle cx="12" cy="6.6" r="1" fill="${c}" stroke="none"/>`,
+
+  // Phone: local device (本机播放 row / local target chip).
+  phone: (c) =>
+    `<rect x="6.5" y="2.5" width="11" height="19" rx="2.8" ${stroke(c)}/>` +
+    `<path d="M10.5 18.4h3" ${stroke(c)}/>`,
 
   // Label: custom song tag (distinct from genre `tag`).
   label: (c) =>

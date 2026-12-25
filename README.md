@@ -4,6 +4,24 @@ Songloft Player 的 Lynx 客户端，从 Flutter 版整体重写为 ReactLynx + 
 
 了解底层技术：[Lynx 官网](https://lynxjs.org/) · [ReactLynx 官方文档](https://lynxjs.org/react/)。
 
+## 📱 本分支定制内容（bingyi-liu fork）
+
+本仓库是 [songloft-org/songloft-player-lynx](https://github.com/songloft-org/songloft-player-lynx) 的定制分支（基于上游 `c83c7b0`），聚焦手机端体验与歌词/播放链路优化：
+
+- **移动端界面重做**：发现页紧凑顶栏、44px 音源标签、浮动玻璃搜索胶囊；迷你播放器 44px、命名设备投放 chip 与锚定下拉弹层；播放队列抽屉重做；曲库首页/歌单/本地/WebDAV 视图整理；点击卡片播放按钮优先「先播首曲再追加」。
+- **播放器与歌词**：封面/歌词双页布局；歌词行统一几何尺寸、透明度淡入淡出与 1200ms 平滑居中滚动；远程插件歌曲延后 800ms 加载歌词，让音频请求先到音源插件。
+- **播放链路配合**：下一首 600ms 后及 80% 进度时通过 Range GET + `warm=1` 预热；与后端解析缓存配合，不打断当前流；设备投放先暂停旧设备，再按 `autoplay` 投送。
+- **可访问性与主题**：触控目标统一 ≥44px；视觉值全部来自 `src/shared/theme/tokens.css`；玻璃拟态胶囊与统一圆角。
+- **配套仓库**：[Songloft 后端（songloft-lite）](https://github.com/bingyi-liu/songloft-lite) · [落雪音源（融合版）](https://github.com/bingyi-liu/songloft-plugin-lxmusic) · [智能音箱插件](https://github.com/bingyi-liu/songloft-plugin-miot-lite)
+
+### 手机端截图（390×844）
+
+| 发现首页 | 搜索结果 | 全屏播放器 |
+| --- | --- | --- |
+| <img src="docs/screenshots/mobile-home.png" width="220" alt="发现首页"> | <img src="docs/screenshots/mobile-search.png" width="220" alt="搜索结果"> | <img src="docs/screenshots/mobile-player.png" width="220" alt="全屏播放器"> |
+| **歌词页** | **播放队列** | **曲库** |
+| <img src="docs/screenshots/mobile-lyrics.png" width="220" alt="歌词页"> | <img src="docs/screenshots/mobile-queue.png" width="220" alt="播放队列"> | <img src="docs/screenshots/mobile-library.png" width="220" alt="曲库"> |
+
 「设置 → 播放设置 → 歌词页屏幕常亮」默认关闭、仅保存到本机。开启后在歌词可见时保持亮屏（宽屏为并列歌词），暂停播放仍生效；返回封面、离开播放器或切到后台后恢复自动熄屏。Android/iOS/HarmonyOS 需要包含新亮屏接口的原生安装包，旧壳安全降级；Web 取决于浏览器 Screen Wake Lock 支持与权限，拒绝请求不影响播放。
 
 ## 当前状态

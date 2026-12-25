@@ -38,6 +38,10 @@ export const songSchema = z
     sample_rate: z.number().default(0),
     source_url: z.string().nullish(),
     source_cover_url: z.string().nullish(),
+    // Plugin entry path for plugin-sourced remote songs (`dav`, `lxmusic`, …).
+    // Optional on the model so existing songs keep their previous shape.
+    plugin_entry_path: z.string().nullish(),
+    source_data: z.string().nullish(),
     is_live: z.boolean().default(false),
     is_video: z.boolean().default(false),
     bypass_cache: z.boolean().optional(),
@@ -68,6 +72,8 @@ export const songSchema = z
     sampleRate: s.sample_rate,
     sourceUrl: s.source_url ?? undefined,
     sourceCoverUrl: s.source_cover_url ?? undefined,
+    ...(s.plugin_entry_path ? { pluginEntryPath: s.plugin_entry_path } : {}),
+    ...(s.source_data ? { sourceData: s.source_data } : {}),
     isLive: s.is_live,
     isVideo: s.is_video,
     ...(s.bypass_cache !== undefined ? { bypassCache: s.bypass_cache } : {}),

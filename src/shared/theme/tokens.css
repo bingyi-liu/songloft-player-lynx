@@ -104,6 +104,11 @@
   --radius-md: 12px;
   --radius-lg: 20px;
   --radius-xl: 28px;
+  /* Floating bottom dock (media player + navigation sheet) corner. */
+  --radius-dock: 24px;
+  --acrylic-fill: rgba(255, 255, 255, 0.64);
+  --acrylic-fill-soft: rgba(255, 255, 255, 0.34);
+  --acrylic-border: rgba(255, 255, 255, 0.72);
   --radius-pill: 999px;
   --radius-xs: 6px;
   --radius-grouped: 16px;
@@ -333,6 +338,11 @@
   --secondary-system-grouped-background: #1c1c1e;
   --tertiary-system-grouped-background: #2c2c2e;
 
+  /* Acrylic floating surfaces (search bar, menu button, media dock). */
+  --acrylic-fill: rgba(32, 32, 36, 0.62);
+  --acrylic-fill-soft: rgba(32, 32, 36, 0.32);
+  --acrylic-border: rgba(255, 255, 255, 0.14);
+
   /* labels — four tiers. All but the first are TRANSLUCENT by design, so their
      effective colour depends on what is under them; the contrast gate
      composites them per surface rather than treating the rgba as a solid.
@@ -375,6 +385,12 @@
   --accent: #0091ff;
   --accent-content: #ffffff;
   --tint-fill: rgba(0, 145, 255, 0.18);
+  --card-tint-blue: rgba(0, 145, 255, 0.16);
+  --card-tint-green: rgba(48, 209, 88, 0.14);
+  --card-tint-orange: rgba(255, 159, 10, 0.15);
+  --card-tint-purple: rgba(191, 90, 242, 0.16);
+  --card-tint-pink: rgba(255, 55, 95, 0.15);
+  --card-tint-teal: rgba(64, 200, 224, 0.15);
 
   /* semantic colours. --system-red is for TEXT and icons (6.12 on #000, 4.96 on
      #1c1c1e). It is NOT usable as a filled button behind white text — white on
@@ -509,6 +525,11 @@
   --secondary-system-grouped-background: #ffffff;
   --tertiary-system-grouped-background: #f2f2f7;
 
+  /* Acrylic floating surfaces (search bar, menu button, media dock). */
+  --acrylic-fill: rgba(255, 255, 255, 0.64);
+  --acrylic-fill-soft: rgba(255, 255, 255, 0.34);
+  --acrylic-border: rgba(255, 255, 255, 0.72);
+
   /* labels — see the dark block. Measured on white: secondary 3.44, tertiary
      1.73, quaternary 1.37; on #f2f2f7: 3.30 / 1.71 / 1.36. Secondary therefore
      clears 3.0 but not 4.5 — the documented, accepted regression from the
@@ -541,6 +562,12 @@
   --accent: #0088ff;
   --accent-content: #ffffff;
   --tint-fill: rgba(0, 136, 255, 0.1);
+  --card-tint-blue: rgba(0, 136, 255, 0.09);
+  --card-tint-green: rgba(52, 199, 89, 0.12);
+  --card-tint-orange: rgba(255, 149, 0, 0.12);
+  --card-tint-purple: rgba(175, 82, 222, 0.11);
+  --card-tint-pink: rgba(255, 45, 85, 0.1);
+  --card-tint-teal: rgba(48, 176, 199, 0.12);
 
   /* semantic colours — see the dark block for the text/fill split. */
   --system-red: #ff383c;

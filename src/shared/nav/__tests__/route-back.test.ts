@@ -61,7 +61,7 @@ function ctx(overrides: Partial<RouteBackContext> = {}): RouteBackContext {
   return {
     navPaths: BUILT_IN_TABS,
     lastShellLocation: '/',
-    lastLibrarySearch: {},
+    lastLibraryTab: undefined,
     ...overrides,
   }
 }
@@ -73,6 +73,24 @@ beforeEach(() => {
 })
 
 afterEach(() => resetBackRouterForTests())
+
+test('discover detail pages return to the page that opened them', () => {
+  const home = { pathname: '/', search: {} }
+  expect(resolveRouteBack('/discover/playlists/tx/1', ctx({ discoverBackTo: home })))
+    .toEqual({ kind: 'navigate', to: '/' })
+  expect(resolveRouteBack('/discover/charts/tx/hot', ctx({ discoverBackTo: home })))
+    .toEqual({ kind: 'navigate', to: '/' })
+  expect(resolveRouteBack('/discover/playlists/tx/1', ctx({
+    discoverBackTo: { pathname: '/discover/playlists', search: { keyword: '中文儿歌', title: '中文儿歌' } },
+  }))).toEqual({
+    kind: 'navigate',
+    to: '/discover/playlists',
+    search: { keyword: '中文儿歌', title: '中文儿歌' },
+  })
+  // No recorded origin keeps the default parent.
+  expect(resolveRouteBack('/discover/playlists/tx/1', ctx()))
+    .toEqual({ kind: 'navigate', to: '/discover/playlists' })
+})
 
 describe('plugins opened from the installed list', () => {
   test('the plugin tab and full-screen player share their layout until the user leaves the session', () => {
@@ -244,22 +262,23 @@ describe('returning to the library restores the sub-view', () => {
    * your place was reported from the device for the category page; this one had
    * the same bug and no test.
    */
-  test('"/library/add" keeps the last view', () => {
-    const action = resolveRouteBack('/library/add', ctx({ lastLibrarySearch: { view: 'album' } }))
+  test('"/library/add" keeps the last tab', () => {
+    const action = resolveRouteBack('/library/add', ctx({ lastLibraryTab: 'local' }))
     expect(action.kind === 'navigate' && action.to).toBe('/library')
-    expect(action.kind === 'navigate' && action.librarySearch?.view).toBe('album')
+    expect(action.kind === 'navigate' && action.libraryTab).toBe('local')
   })
 
   /**
    * A facet drill-down is the exception: it returns to *that dimension's* view, read
    * off the path, not to whatever the library happened to be showing.
    */
-  test('a category page returns to its own dimension', () => {
+  test('a category page returns to the library root', () => {
     const action = resolveRouteBack(
       '/library/category/genre',
-      ctx({ lastLibrarySearch: { view: 'album' } }),
+      ctx({ lastLibraryTab: 'local' }),
     )
-    expect(action.kind === 'navigate' && action.librarySearch?.view).toBe('genre')
+    expect(action.kind === 'navigate' && action.to).toBe('/library')
+    expect(action.kind === 'navigate' && action.libraryTab).toBe('favorites')
   })
 })
 
@@ -270,10 +289,10 @@ describe('chrome-less pages return to the tab the shell recorded', () => {
 
     const onLibrary = resolveRouteBack(
       pathname,
-      ctx({ lastShellLocation: '/library', lastLibrarySearch: { view: 'radio' } }),
+      ctx({ lastShellLocation: '/library', lastLibraryTab: 'favorites' }),
     )
     expect(onLibrary.kind === 'navigate' && onLibrary.to).toBe('/library')
-    expect(onLibrary.kind === 'navigate' && onLibrary.librarySearch?.view).toBe('radio')
+    expect(onLibrary.kind === 'navigate' && onLibrary.libraryTab).toBe('favorites')
   })
 
   // With no source page (cold start / notification entry), the player still
@@ -284,10 +303,10 @@ describe('chrome-less pages return to the tab the shell recorded', () => {
 
     const onLibrary = resolveRouteBack(
       '/player',
-      ctx({ lastShellLocation: '/library', lastLibrarySearch: { view: 'radio' } }),
+      ctx({ lastShellLocation: '/library', lastLibraryTab: 'favorites' }),
     )
     expect(onLibrary.kind === 'navigate' && onLibrary.to).toBe('/library')
-    expect(onLibrary.kind === 'navigate' && onLibrary.librarySearch?.view).toBe('radio')
+    expect(onLibrary.kind === 'navigate' && onLibrary.libraryTab).toBe('favorites')
   })
 })
 
@@ -323,8 +342,8 @@ describe('/player returns to the exact page it was opened from', () => {
   test('a tab-root source keeps the library sub-view restore path', () => {
     const action = resolveRouteBack('/player', ctx({
       lastShellLocation: '/library',
-      lastLibrarySearch: { view: 'radio' },
-      lastContentLocation: { pathname: '/library', search: { view: 'radio' } },
+      lastLibraryTab: 'favorites',
+      lastContentLocation: { pathname: '/library', search: { tab: 'favorites' } },
     }))
     // Library is a tab root: route through toLastShell so the view is restored
     // via the type-checked path rather than a raw search object.
@@ -427,10 +446,10 @@ describe('logic-bug round 2: returning from side trips', () => {
     expect(action.kind === 'navigate' && action.to).toBe('/playlists/7')
   })
 
-  test('cache tasks restore the originating library view', () => {
+  test('cache tasks restore the originating library tab', () => {
     expect(resolveRouteBack('/settings/cache-tasks', ctx({
-      cacheTasksReturnContent: { pathname: '/library', search: { view: 'songs' } },
-    }))).toEqual({ kind: 'navigate', to: '/library', librarySearch: { view: 'songs' } })
+      cacheTasksReturnContent: { pathname: '/library', search: { tab: 'local' } },
+    }))).toEqual({ kind: 'navigate', to: '/library', libraryTab: 'local' })
   })
 
   test('cache tasks opened from settings still return to settings', () => {

@@ -22,9 +22,6 @@ import {
 } from '../api/index.js'
 import { flattenSongs } from '../data/pagination.js'
 import { useSongsInfiniteQuery } from '../data/songs-query.js'
-import {
-  LIBRARY_VIEW_LABEL_KEY,
-} from '../domain/library-views.js'
 import { SongListRow } from '../widgets/SongListRow.js'
 import { VirtualList } from '../widgets/VirtualList.js'
 import './CategorySongsPage.css'
@@ -76,6 +73,16 @@ function buildFiltersForField(field: CategoryField, value: string): SongsFilters
     case 'style': return { ...base, style: value }
     default: return base
   }
+}
+
+const FACET_LABEL_KEY: Record<string, string> = {
+  artist: 'library.viewArtist',
+  album: 'library.viewAlbum',
+  genre: 'library.viewGenre',
+  year: 'library.viewYear',
+  decade: 'library.viewDecade',
+  language: 'library.viewLanguage',
+  style: 'library.viewStyle',
 }
 
 export function CategorySongsPage() {
@@ -195,7 +202,7 @@ export function CategorySongsPage() {
             </view>
           )}
         <view className='category-songs__meta'>
-          <text className='category-songs__label'>{t(LIBRARY_VIEW_LABEL_KEY[field])}</text>
+          <text className='category-songs__label'>{t(FACET_LABEL_KEY[field] || 'library.viewArtist')}</text>
           <text className='category-songs__name'>{value || t('common.unknown')}</text>
         </view>
       </view>

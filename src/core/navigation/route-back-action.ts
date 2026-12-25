@@ -10,7 +10,7 @@
  */
 import type { HistoryState } from '@tanstack/react-router'
 import { getLastLibrarySearch } from '../../features/library/data/last-library-search.js'
-import { isLibraryViewKey } from '../../features/library/domain/library-views.js'
+import { isLibraryTab } from '../../features/library/domain/library-tabs.js'
 import {
   getLastContentLocation,
   getLastShellLocation,
@@ -44,6 +44,11 @@ export interface ContentReturnState extends HistoryState {
 
 export interface MetadataRouteState extends HistoryState {
   metadataBackTo?: ContentLocation
+}
+
+export interface DiscoverRouteState extends HistoryState {
+  /** Page that opened a discover detail (home or the keyword-filtered all-playlists). */
+  discoverBackTo?: ContentLocation
 }
 
 interface PlayerRouteState extends ContentReturnState, MetadataRouteState {
@@ -116,7 +121,8 @@ export function currentBackAction(): BackAction | null {
       && (location.search as { from?: unknown }).from === 'player',
     lastShellLocation: getLastShellLocation(),
     lastContentLocation: getLastContentLocation() ?? undefined,
-    lastLibrarySearch: getLastLibrarySearch(),
+    lastLibraryTab: getLastLibrarySearch().tab,
+    discoverBackTo: (state as DiscoverRouteState | undefined)?.discoverBackTo,
   })
 }
 
@@ -132,7 +138,7 @@ export function songCategoryOrigin(): ContentLocation | undefined {
         ? { pathname: `/plugin/${action.plugin.entryPath}`, search: action.plugin.search }
         : {
             pathname: action.to,
-            search: action.search ?? { ...action.librarySearch },
+            search: action.search ?? (action.libraryTab ? { tab: action.libraryTab } : {}),
             backTo: action.backTo,
           }
     }
@@ -161,10 +167,10 @@ function navigateTo(
     return
   }
   if (action.to === '/library') {
-    const view = 'librarySearch' in action ? action.librarySearch?.view : undefined
+    const tab = action.kind === 'navigate' ? action.libraryTab : undefined
     void router.navigate({
       to: '/library',
-      search: typeof view === 'string' && isLibraryViewKey(view) ? { view } : {},
+      search: isLibraryTab(tab) ? { tab } : {},
     })
     return
   }

@@ -395,7 +395,6 @@ export function FlatSongsView({
             ? (
               <LibraryStateMessage
                 text={debouncedSearch ? t('library.noSearchResults') : t('library.noSongs')}
-                subtext={debouncedSearch ? undefined : t('library.noSongsSubtitle')}
                 actionLabel={debouncedSearch ? undefined : t('library.addSongs')}
                 onAction={debouncedSearch ? undefined : () => navigate({ to: '/library/add' })}
               />

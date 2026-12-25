@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next'
 
 import type { Song } from '../../../models/song.js'
 import { isWebPlatform } from '../../../native/web-platform.js'
+import { buildCoverUrl } from '../../../core/network/url-helper.js'
+import { Icon, ICON_COLORS } from '../../../shared/ui/Icon.js'
 import { BREAKPOINTS, useBreakpoint } from '../../../shared/responsive/useBreakpoint.js'
 import { getFontScaleNumber, subscribeFontScale } from '../../../shared/theme/font-scale-model.js'
 import {
@@ -250,11 +252,17 @@ const QueueRow = memo(function QueueRow({ song, index, height, active, sorting, 
   moveUp?: string
   moveDown?: string
 }) {
+  const cover = song.coverUrl ? buildCoverUrl(song.coverUrl, song.updatedAt) : ''
   return (
     <view
       style={{ height: `${height}px` }}
       className={active ? 'drawer__row drawer__row--active' : 'drawer__row'}
     >
+      <view className='drawer__row-cover'>
+        {cover
+          ? <image className='drawer__row-cover-img' mode='aspectFill' src={cover} />
+          : <Icon name='music' size={16} color={ICON_COLORS.contentMuted} />}
+      </view>
       <view
         className='drawer__row-meta'
         bindtap={sorting ? undefined : () => {

@@ -17,8 +17,6 @@ const PICKER = readFileSync(resolve(SRC, 'features/playlist/widgets/AddSongsToPl
   .replace(/\/\*[\s\S]*?\*\//g, '')
 const LIBRARY = readFileSync(resolve(SRC, 'features/library/pages/LibraryPage.css'), 'utf8')
   .replace(/\/\*[\s\S]*?\*\//g, '')
-const LIBRARY_SHELL = readFileSync(resolve(SRC, 'features/library/widgets/LibraryShell.css'), 'utf8')
-  .replace(/\/\*[\s\S]*?\*\//g, '')
 
 function ruleFor(css: string, selector: string): string {
   const escaped = selector.replace(/[.+*?^${}()|[\]\\]/g, '\\$&')
@@ -43,7 +41,7 @@ test('detail keeps the wide cover and uses a compact mobile cover with readable 
 })
 
 test('library and playlist search fields inherit the same height from the library shell', () => {
-  expect(ruleFor(LIBRARY_SHELL, '.library-shell')).toMatch(/--library-search-height:\s*40px/)
+  expect(ruleFor(LIBRARY, '.library')).toMatch(/--library-search-height:\s*40px/)
   expect(ruleFor(LIBRARY, '.library__songs-view')).not.toMatch(/--library-search-height:/)
   for (const [css, selector] of [
     [LIBRARY, '.library__search-input'],

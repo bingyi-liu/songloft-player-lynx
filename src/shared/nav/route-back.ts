@@ -24,11 +24,11 @@ import { activeNavPath, type ContentLocation } from './shell-navigation.js'
 /** Where a back press should go. `to` is a router path, never a history delta. */
 export type BackAction =
   /**
-   * Navigate. `librarySearch` is only meaningful when `to === '/library'`.
+   * Navigate. `libraryTab` is only meaningful when `to === '/library'`.
    * `search` carries an arbitrary source page's query params (e.g. a folder's
    * `?path=`) when returning the full-screen player to where it was opened.
    */
-  | { kind: 'navigate'; to: string; librarySearch?: LibrarySearchLike; plugin?: PluginRouteLocation; search?: Record<string, unknown>; backTo?: ContentLocation }
+  | { kind: 'navigate'; to: string; libraryTab?: string; plugin?: PluginRouteLocation; search?: Record<string, unknown>; backTo?: ContentLocation }
   /** At a tab root: show "press again to exit", or exit if already armed. */
   | { kind: 'exit-prompt' }
   /**
@@ -37,14 +37,6 @@ export type BackAction =
    * accident, and warns in dev. The gate exists to keep this unreachable.
    */
   | { kind: 'fallback'; to: string }
-
-/**
- * Structurally typed so this module needs no import from `features/library`.
- * The caller narrows `view` to `LibraryViewKey` (it owns that type).
- */
-export interface LibrarySearchLike {
-  view?: string
-}
 
 export interface PluginRouteLocation {
   entryPath: string
@@ -99,8 +91,10 @@ export interface RouteBackContext {
    * the tab root when returning from `/player`.
    */
   lastContentLocation?: ContentLocation
-  /** The library's last sub-view, so returning to it does not reset the view. */
-  lastLibrarySearch: LibrarySearchLike
+  /** The library's last tab, so returning to it does not reset the tab. */
+  lastLibraryTab?: string
+  /** Origin page recorded when opening a discover playlist/chart detail. */
+  discoverBackTo?: ContentLocation
 }
 
 /**
@@ -125,11 +119,17 @@ const EXPLICIT_PARENTS: Record<string, string> = {
   '/player/eq': '/player',
   '/player/video': '/player',
   '/demo-frame': '/',
+  '/discover/playlists': '/',
+  '/discover/charts': '/',
+  '/discover/search': '/',
+  '/library/playlists': '/library',
 }
 
 /** Prefixes whose parent is the same for every child path under them. */
 const EXPLICIT_PARENT_PREFIXES: Array<[prefix: string, parent: string]> = [
   ['/settings/servers/edit/', '/settings/servers'],
+  ['/discover/playlists/', '/discover/playlists'],
+  ['/discover/charts/', '/discover/charts'],
 ]
 
 /** The 7 facet dimensions are also library view keys, so `/library?view=<field>`. */
@@ -200,6 +200,13 @@ export function resolveRouteBack(
   if (pathname === '/player/video' && ctx.videoReturnContent) return toContent(ctx.videoReturnContent)
   if (pathname === '/settings/cache-tasks' && ctx.cacheTasksReturnContent) return toContent(ctx.cacheTasksReturnContent)
 
+  if (
+    ctx.discoverBackTo
+    && (pathname.startsWith('/discover/playlists/') || pathname.startsWith('/discover/charts/'))
+  ) {
+    return toContent(ctx.discoverBackTo)
+  }
+
   const explicit = explicitParentOf(pathname)
   if (explicit) return { kind: 'navigate', to: explicit }
 
@@ -207,22 +214,22 @@ export function resolveRouteBack(
   // whatever the library was showing before.
   if (pathname.startsWith(CATEGORY_PREFIX)) {
     const field = pathname.slice(CATEGORY_PREFIX.length)
-    return { kind: 'navigate', to: '/library', librarySearch: { view: field } }
+    return { kind: 'navigate', to: '/library', libraryTab: 'favorites' }
   }
 
   // Tag songs page returns to the tag view.
   if (pathname.startsWith('/library/tags/')) {
-    return { kind: 'navigate', to: '/library', librarySearch: { view: 'tag' } }
+    return { kind: 'navigate', to: '/library', libraryTab: 'favorites' }
   }
 
   // Folder browse page returns to the folder view.
   if (pathname === '/library/folders') {
-    return { kind: 'navigate', to: '/library', librarySearch: { view: 'folder' } }
+    return { kind: 'navigate', to: '/library', libraryTab: 'local' }
   }
 
   // "Add songs" resets the library to its last view, as before.
   if (pathname === '/library/add') {
-    return { kind: 'navigate', to: '/library', librarySearch: ctx.lastLibrarySearch }
+    return { kind: 'navigate', to: '/library', libraryTab: ctx.lastLibraryTab }
   }
 
   // Editing a playlist returns to that playlist's detail page — NOT to the shell
@@ -263,7 +270,7 @@ export function resolveRouteBack(
 /** Return to the recorded shell tab, restoring the library's sub-view. */
 function toLastShell(ctx: RouteBackContext): BackAction {
   if (ctx.lastShellLocation === '/library') {
-    return { kind: 'navigate', to: '/library', librarySearch: ctx.lastLibrarySearch }
+    return { kind: 'navigate', to: '/library', libraryTab: ctx.lastLibraryTab }
   }
   return { kind: 'navigate', to: ctx.lastShellLocation }
 }
@@ -272,9 +279,7 @@ function toContent({ pathname, search, backTo }: ContentLocation): BackAction {
   const plugin = pluginRouteLocation(pathname, search)
   if (plugin) return { kind: 'navigate', to: '/plugin/$entryPath', plugin }
   if (pathname === '/library') {
-    return { kind: 'navigate', to: '/library', librarySearch: {
-      view: typeof search.view === 'string' ? search.view : undefined,
-    } }
+    return { kind: 'navigate', to: '/library', libraryTab: typeof search.tab === 'string' ? search.tab : undefined }
   }
   return {
     kind: 'navigate',
@@ -303,7 +308,7 @@ function toPlayerSource(ctx: RouteBackContext): BackAction {
   if (src && src.pathname && src.pathname !== '/player' && src.pathname !== '/login'
       && !src.pathname.startsWith('/player/')
       // Tab roots go through toLastShell so the library's sub-view is restored
-      // via the type-checked librarySearch path (not a raw search object).
+      // via the type-checked libraryTab path (not a raw search object).
       && src.pathname !== '/' && src.pathname !== '/library') {
     return toContent(src)
   }

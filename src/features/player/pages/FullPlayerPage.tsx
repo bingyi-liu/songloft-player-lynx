@@ -18,7 +18,6 @@ import { readAutoEnterLyrics } from '../../settings/data/settings-prefs.js'
 import { canWatchVideo, openCurrentSongVideo, usesJsVideoSurface } from '../data/video-open.js'
 import { useBreakpoint } from '../../../shared/responsive/useBreakpoint.js'
 import { resolvePlayerLayout } from '../domain/player-layout.js'
-import { formatSleepRemaining } from '../domain/sleep-timer.js'
 import { Icon, ICON_COLORS } from '../../../shared/ui/Icon.js'
 import { usePlayerStore } from '../store/index.js'
 import { LyricsView } from '../widgets/LyricsView.js'
@@ -171,7 +170,6 @@ export function FullPlayerPage() {
   // playlist or folder dumped you on the cache screen, losing your place. Route
   // back through the shared resolver so online and offline behave identically.
   useBackHandler(local, () => { performRouteBack(); return true })
-  const sleepTimer = usePlayerStore((s) => s.sleepTimer)
   /*
    * The `'.full-player'` selector is load-bearing. `/player` mounts on navigation,
    * and on Web `bindlayoutchange` only ever fires for elements present at first
@@ -207,6 +205,7 @@ export function FullPlayerPage() {
   const contentMinHeight = layout.isShortWide
     ? Math.max(layout.minStageHeight, detailsHeight)
     : layout.minStageHeight + detailsHeight
+  const sleepTimerActive = usePlayerStore((s) => s.sleepTimer != null)
   const [showSleepTimer, setShowSleepTimer] = useState(false)
   useEffect(() => {
     if (
@@ -325,16 +324,6 @@ export function FullPlayerPage() {
   // visible at the one place both consumers are in view.
   const coverUrl = song.coverUrl ? buildCoverUrl(song.coverUrl, song.updatedAt) : ''
 
-  const timerActive = sleepTimer != null
-  const timerLabel = sleepTimer
-    ? sleepTimer.mode === 'duration'
-      ? t('player.sleepTimerActive', { time: formatSleepRemaining(sleepTimer.remainingMs ?? 0) })
-      : t(sleepTimer.remainingSongs === 1
-          ? 'player.sleepTimerSongsLeftOne'
-          : 'player.sleepTimerSongsLeft',
-        { count: sleepTimer.remainingSongs ?? 0 })
-    : undefined
-
   return (
     <view
       className='full-player full-player--enter'
@@ -353,12 +342,9 @@ export function FullPlayerPage() {
         <view className='full-player__layer'>
           <PlayerTopBar
             song={song}
-            isWide={isWide}
-            metadataLinks={!local}
             onClose={closePlayer}
             onOpenSleepTimer={() => setShowSleepTimer(true)}
-            timerActive={timerActive}
-            timerLabel={timerLabel}
+            timerActive={sleepTimerActive}
           />
 
           <scroll-view className='full-player__scroll' scroll-y enable-nested-scroll={true}>
@@ -407,7 +393,7 @@ export function FullPlayerPage() {
                           itemHeight={swiperHeight}
                           onChange={setSwiperIndex}
                           experimentalHorizontalSwipeOnly
-                          consumeSlideEvent={[[-180, -150], [-30, 30], [150, 180]]}
+                          consumeSlideEvent={[[-180, -135], [-45, 45], [135, 180]]}
                         >
                           {({ index }: { index: number }) => (
                             <SwiperItem>

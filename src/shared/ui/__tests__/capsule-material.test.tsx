@@ -59,16 +59,18 @@ test('Android captures a complete page base, preventing sharp alpha bleed-throug
 })
 
 test.each([
-  ['shared/layouts/ShellLayout.tsx', 'shared/layouts/ShellLayout.css', 'shell__bottombar', 'nav-indicator'],
+  ['shared/layouts/ShellLayout.tsx', 'shared/layouts/ShellLayout.css', 'shell__bottombar', 'nav-indicator', 'ui-backdrop-blur--menu', '--radius-dock'],
   [
     'features/player/widgets/MiniPlayer.tsx',
     'features/player/widgets/MiniPlayer.css',
     'mini-player',
     'mini-player__progress',
+    'ui-backdrop-blur--pill',
+    '--radius-pill',
   ],
-])('%s composites blur, material and controls in that order', (tsx, stylesheet, panel, content) => {
+])('%s composites blur, material and controls in that order', (tsx, stylesheet, panel, content, modifier, radiusToken) => {
   const source = read(tsx)
-  const blur = source.indexOf("<BackdropBlur className='ui-backdrop-blur--pill' />")
+  const blur = source.indexOf(`<BackdropBlur className='${modifier}' />`)
   const tint = source.indexOf("<view className='ui-capsule-material'")
   const foreground = source.indexOf(content === 'nav-indicator' ? '{renderBottomBarItems()}' : `className='${content}'`)
   expect(blur).toBeGreaterThan(source.indexOf(`className='${panel}`))
@@ -82,12 +84,10 @@ test.each([
   expect(outer).not.toMatch(/background-image:/)
   expect(outer).not.toMatch(/\bborder(?:-top|-bottom)?:/)
   const material = rule(css, 'ui-capsule-material')
-  const blurStyle = rule(css, 'ui-backdrop-blur--pill')
+  const blurStyle = rule(css, modifier)
   expect(material).toMatch(/z-index:\s*-1/)
   expect(blurStyle).toMatch(/z-index:\s*-2/)
-  for (const layer of [material, blurStyle]) {
-    expect(layer).toMatch(/border-radius:\s*var\(--radius-pill\)/)
-  }
+  expect(blurStyle).toMatch(new RegExp(`border-radius:\\s*var\\(${radiusToken}\\)`))
   expect(material).toMatch(/background-color:\s*var\(--material-fill\)/)
   expect(material).not.toContain('var(--separator)')
   expect(material).toMatch(/inset 0 -2px 5px var\(--material-ramp-bottom\)/)

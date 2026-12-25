@@ -10,6 +10,7 @@ import { RouterProvider } from '@tanstack/react-router'
 import { initI18n } from './i18n/index.js'
 import { configureQueryGlobals, getQueryClient } from './lib/query/index.js'
 import { startRemotePlayer } from './features/player/data/remote-player.js'
+import { startSpeakerMirror } from './features/player/store/cast-store.js'
 import { router } from './router.js'
 
 // Initialise i18next synchronously (default language) before the first render
@@ -21,6 +22,7 @@ const queryClient = getQueryClient()
 
 export function App() {
   useEffect(startRemotePlayer, [])
+  useEffect(startSpeakerMirror, [])
   return (
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />

@@ -7,7 +7,18 @@
  * grid, states, selection).
  */
 
+.library-section {
+  --library-search-height: 40px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
 .library {
+  --library-search-height: 40px;
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -98,10 +109,10 @@
   height: var(--library-search-height);
   border-radius: var(--radius-sm);
   background-color: var(--tertiary-system-fill);
-  border: 1px solid var(--separator);
+  border: 0;
   color: var(--label);
-  font-size: var(--font-body);
-  padding: 0 var(--space-4);
+  font-size: var(--font-footnote);
+  padding: 0 11px;
   -x-placeholder-color: var(--secondary-label);
 }
 
@@ -531,4 +542,36 @@
    whole bar rides above the capsule. */
 .shell--narrow .library__select-toolbar {
   margin-bottom: calc(var(--nav-inset, 80px) + var(--safe-bottom));
+}
+
+
+/* ── v14 library chrome refresh ────────────────────────────────────────── */
+.library__search-bar {
+  padding: var(--space-1) var(--page-gutter) 0;
+}
+
+.library__search-field {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  height: 42px;
+  padding: 0 var(--space-3);
+  gap: var(--space-2);
+  border-radius: var(--radius-pill);
+  background-color: var(--secondary-system-grouped-background);
+  border: 1px solid var(--separator);
+}
+
+.library__search-field .library__search-input {
+  flex: 1;
+  min-width: 0;
+  height: var(--library-search-height);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  color: var(--label);
+  font-size: var(--font-subhead);
 }

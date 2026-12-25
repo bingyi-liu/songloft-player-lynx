@@ -170,6 +170,7 @@ const EXPECTED_SCRIM_SITES = [
   'features/library/widgets/SongInfoDialog.tsx',
   'features/player/widgets/AbLoopSheet.tsx',
   'features/player/widgets/AudioTrackSheet.tsx',
+  'features/player/widgets/CastDeviceSheet.tsx',
   'features/player/widgets/PlayHistoryPanel.tsx',
   'features/player/widgets/PlaylistDrawer.tsx',
   'features/player/widgets/SleepTimerSheet.tsx',
@@ -199,7 +200,7 @@ interface PanelSite {
   /** File that renders the panel element. */
   tsx: string
   /** The modifier class, which also picks the radius. */
-  modifier: 'ui-backdrop-blur--panel' | 'ui-backdrop-blur--pill'
+  modifier: 'ui-backdrop-blur--panel' | 'ui-backdrop-blur--pill' | 'ui-backdrop-blur--menu'
   /** The translucent panel's own class, and the stylesheet that positions it. */
   panel: string
   css: string
@@ -226,9 +227,9 @@ const PANEL_SITES: PanelSite[] = [
     firstChild: "className='popover-menu__scroll'",
   },
   {
-    name: 'bottom nav capsule',
+    name: 'menu drawer card',
     tsx: 'shared/layouts/ShellLayout.tsx',
-    modifier: 'ui-backdrop-blur--pill',
+    modifier: 'ui-backdrop-blur--menu',
     panel: 'shell__bottombar',
     css: 'shared/layouts/ShellLayout.css',
     firstChild: '{renderBottomBarItems()}',
@@ -240,6 +241,14 @@ const PANEL_SITES: PanelSite[] = [
     panel: 'mini-player',
     css: 'features/player/widgets/MiniPlayer.css',
     firstChild: "className='mini-player__progress'",
+  },
+  {
+    name: 'floating search capsule',
+    tsx: 'features/discover/widgets/SearchCapsule.tsx',
+    modifier: 'ui-backdrop-blur--pill',
+    panel: 'discover-search-capsule',
+    css: 'features/discover/pages/discover.css',
+    firstChild: "className='discover-search-capsule__content'",
   },
   {
     // The anchored form. Its docked form is modal and takes the scrim mode instead,
@@ -506,7 +515,7 @@ describe('panel mode', () => {
       it('is a translucent surface in the first place', () => {
         // If a panel ever goes opaque the blur is dead weight behind it, and this
         // entry should be dropped rather than left to mislead.
-        if (site.modifier === 'ui-backdrop-blur--pill') {
+        if (site.modifier === 'ui-backdrop-blur--pill' || site.modifier === 'ui-backdrop-blur--menu') {
           expect(read(site.tsx)).toMatch(/<view className='ui-capsule-material\b/)
           expect(stripCssComments(COMPONENT_CSS)).toMatch(
             /\.ui-capsule-material\s*\{[^{}]*background-color:\s*var\(--material-fill\)/,
@@ -544,7 +553,7 @@ describe('panel mode', () => {
         if (!scrimmed(BLUR_DELEGATED_TO[cls] ?? tsx)) {
           // The shared capsule tint belongs to the panel that mounts it.
           const panel = cls === 'ui-capsule-material'
-            ? PANEL_SITES.find(site => site.tsx === tsx && site.modifier === 'ui-backdrop-blur--pill')?.panel
+            ? PANEL_SITES.find(site => site.tsx === tsx && (site.modifier === 'ui-backdrop-blur--pill' || site.modifier === 'ui-backdrop-blur--menu'))?.panel
             : cls
           needed.add(panel ?? cls)
         }

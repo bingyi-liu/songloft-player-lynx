@@ -1,0 +1,664 @@
+/*
+ * Redesigned library page (收藏 / 本地 / WebDAV). Reuses `.library` /
+ * `.library__*` classes from LibraryPage.css for the page frame, search input,
+ * list box and state messages; this file adds only the new tab chrome.
+ */
+
+.library-home {
+  background-color: var(--system-grouped-background);
+}
+
+.lib-home__topbar {
+  padding-bottom: var(--space-2);
+}
+
+.lib-seg {
+  flex: none;
+  display: flex;
+  flex-direction: row;
+  margin: 0 var(--page-gutter) var(--space-2);
+  padding: 2px;
+  border-radius: var(--radius-md);
+  background-color: var(--tertiary-system-fill);
+}
+
+.lib-seg__item {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap-target);
+  border-radius: var(--radius-sm);
+}
+
+.lib-seg__item--active {
+  background-color: var(--secondary-system-grouped-background);
+}
+
+.lib-seg__text {
+  color: var(--secondary-label);
+  font-size: var(--font-subhead);
+  font-weight: var(--weight-medium);
+}
+
+.lib-seg__item--active .lib-seg__text {
+  color: var(--label);
+  font-weight: var(--weight-semibold);
+}
+
+.lib-tab {
+  flex: 1;
+  min-height: 0;
+}
+
+.lib-section-head {
+  flex: none;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-2) var(--page-gutter) 0;
+  min-height: var(--tap-target);
+}
+
+.lib-section-head__title {
+  color: var(--label);
+  font-size: var(--font-headline);
+  font-weight: var(--weight-bold);
+}
+
+.lib-section-head__count {
+  color: var(--secondary-label);
+  font-size: var(--font-caption1);
+}
+
+.lib-section-head__action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap-target);
+  padding: 0 var(--space-2);
+}
+
+.lib-section-head__action-text {
+  color: var(--accent);
+  font-size: var(--font-subhead);
+}
+
+.lib-fav-playlists {
+  flex: none;
+}
+
+.lib-strip {
+  width: 100%;
+  height: 148px;
+  flex: none;
+}
+
+.lib-strip--sources {
+  height: 96px;
+}
+
+.lib-strip__row {
+  display: flex;
+  flex-direction: row;
+  width: max-content;
+  padding: var(--space-2) var(--page-gutter) 0;
+  gap: var(--space-3);
+}
+
+.lib-pl-card {
+  width: 92px;
+  flex: none;
+}
+
+.lib-pl-card__cover {
+  width: 92px;
+  height: 92px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background-color: var(--tertiary-system-fill);
+}
+
+.lib-pl-card__img {
+  width: 100%;
+  height: 100%;
+}
+
+.lib-pl-card__placeholder {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+}
+
+.lib-pl-card__name {
+  margin-top: 5px;
+  color: var(--label);
+  font-size: var(--font-footnote);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lib-pl-card__sub {
+  margin-top: 1px;
+  color: var(--secondary-label);
+  font-size: var(--font-caption2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lib-hint {
+  padding: var(--space-2) var(--page-gutter);
+  color: var(--secondary-label);
+  font-size: var(--font-footnote);
+}
+
+/* ── WebDAV tab ──────────────────────────────────────────────────────────── */
+
+.lib-dav-sources {
+  flex: none;
+}
+
+.lib-dav-form {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-1) var(--page-gutter) 0;
+  gap: var(--space-2);
+}
+
+.lib-dav-form__row {
+  display: flex;
+  flex-direction: row;
+  gap: var(--space-2);
+}
+
+.lib-dav-input {
+  height: var(--control-height);
+}
+
+.lib-dav-input--half {
+  flex: 1;
+  min-width: 0;
+}
+
+.lib-dav-form__actions {
+  display: flex;
+  flex-direction: row;
+  gap: var(--space-2);
+}
+
+.lib-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap-target);
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-pill);
+  background-color: var(--tertiary-system-fill);
+}
+
+.lib-btn--primary {
+  background-color: var(--accent);
+}
+
+.lib-btn__text {
+  color: var(--label);
+  font-size: var(--font-subhead);
+  font-weight: var(--weight-semibold);
+}
+
+.lib-btn__text--primary {
+  color: var(--accent-content);
+}
+
+.lib-src-card {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  width: 232px;
+  min-height: 64px;
+  padding: var(--space-2);
+  gap: var(--space-2);
+  border-radius: var(--radius-grouped);
+  background-color: var(--secondary-system-grouped-background);
+  flex: none;
+}
+
+.lib-src-card__copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.lib-src-card__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  background-color: var(--tint-fill);
+  flex: none;
+}
+
+.lib-src-card__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.lib-src-card__name {
+  color: var(--label);
+  font-size: var(--font-subhead);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lib-src-card__url {
+  margin-top: 1px;
+  color: var(--secondary-label);
+  font-size: var(--font-caption2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lib-src-card__sync {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap-target);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  background-color: var(--tint-fill);
+  flex: none;
+}
+
+.lib-src-card__sync-text {
+  color: var(--accent);
+  font-size: var(--font-footnote);
+  font-weight: var(--weight-semibold);
+}
+
+/* ── all-playlists sub-page ──────────────────────────────────────────────── */
+
+.library-playlists {
+  background-color: var(--system-grouped-background);
+}
+
+.library-playlists__topbar {
+  padding-bottom: var(--space-2);
+}
+
+.library-playlists__back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap-target);
+  height: var(--tap-target);
+  flex: none;
+}
+
+/* v7 alignment */
+.library-home .library__topbar {
+  height: 50px;
+  padding: 2px var(--page-gutter) 0;
+}
+
+.library-home .library__topbar-title {
+  font-size: var(--font-title1);
+  font-weight: var(--weight-bold);
+}
+
+.lib-seg {
+  margin: 8px var(--page-gutter) 0;
+  height: 36px;
+  border-radius: 10px;
+}
+
+.lib-seg__item {
+  min-height: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+}
+
+.lib-seg__text {
+  font-size: var(--font-footnote);
+}
+
+.lib-seg__item--active .lib-seg__text {
+  font-weight: var(--weight-semibold);
+}
+
+.lib-section-head {
+  padding: 12px 18px 0;
+}
+
+.lib-section-head__title-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 3px;
+}
+
+.lib-section-head__title {
+  font-size: var(--font-headline);
+  font-weight: var(--weight-bold);
+}
+
+.lib-section-head__count {
+  font-size: var(--font-caption1);
+  color: var(--secondary-label);
+}
+
+.lib-strip__row {
+  padding: 6px var(--page-gutter) 0;
+  gap: 10px;
+}
+
+.lib-pl-card__cover {
+  border-radius: 13px;
+}
+
+.lib-pl-card__name {
+  margin-top: 6px;
+  font-size: 12.5px;
+}
+
+.lib-pl-card__sub {
+  font-size: var(--font-2xs);
+}
+
+.library-home .library-toolbar {
+  padding: 8px var(--page-gutter);
+  gap: 6px;
+}
+
+.library-home .library-toolbar__btn {
+  flex-shrink: 0;
+  height: 28px;
+  padding: 0 10px;
+  gap: 4px;
+}
+
+.library-home .library-toolbar__btn-text,
+.library-home .library-toolbar__btn-text-primary {
+  font-size: 12px;
+}
+
+.library-home .library-toolbar__spacer {
+  flex: 1;
+  min-width: 0;
+}
+
+.library-home .library__state {
+  padding-top: 48px;
+}
+
+.library-home .library__state-subtext {
+  display: none;
+}
+
+/* Desktop / wide library: v7 cards and rows adapted to the available width */
+.library-home--wide .library__topbar {
+  width: 100%;
+  max-width: 1240px;
+  height: 60px;
+  padding: 12px 32px 0;
+  align-self: center;
+}
+
+.library-home--wide .library__topbar-title {
+  font-size: var(--font-largeTitle);
+}
+
+.library-home--wide .lib-seg {
+  width: calc(100% - 64px);
+  max-width: 420px;
+  align-self: center;
+  margin: 14px auto 0;
+  height: 38px;
+}
+
+.library-home--wide .lib-seg__item {
+  height: 34px;
+  min-height: 34px;
+}
+
+.library-home--wide .library__content {
+  width: 100%;
+  max-width: 1240px;
+  align-self: center;
+  flex: 1;
+  min-height: 0;
+}
+
+.library-home--wide .library__search-bar {
+  padding: 14px 32px 0;
+}
+
+.library-home--wide .library__songs-view {
+  width: 100%;
+  max-width: 1240px;
+  align-self: center;
+}
+
+.library-home--wide .lib-section-head {
+  padding: 18px 32px 8px;
+}
+
+.library-home--wide .lib-section-head__title {
+  font-size: 19px;
+}
+
+.library-home--wide .lib-strip {
+  height: auto;
+}
+
+.library-home--wide .lib-strip__row {
+  flex-direction: row;
+  flex-wrap: wrap;
+  width: 100%;
+  padding: 6px 32px 0;
+  gap: 16px;
+}
+
+.library-home--wide .lib-pl-card {
+  width: 112px;
+}
+
+.library-home--wide .lib-pl-card__cover {
+  width: 112px;
+  height: 112px;
+  border-radius: 15px;
+}
+
+.library-home--wide .lib-pl-card__name {
+  margin-top: 8px;
+  font-size: var(--font-footnote);
+}
+
+.library-home--wide .library-toolbar {
+  padding: 12px 32px;
+}
+
+.library-home--wide .library__suggestions {
+  padding: 0 32px;
+}
+
+.library-home--wide .library__state {
+  padding-top: 72px;
+}
+
+
+/* ── v14 library page visual refresh ──────────────────────────────────── */
+.library-home .library__topbar {
+  height: auto;
+  padding: 10px var(--page-gutter) 4px;
+}
+
+.library-home .library__topbar-title {
+  font-size: var(--font-title1);
+  font-weight: var(--weight-bold);
+}
+
+.library-home .lib-seg {
+  height: 40px;
+  margin: 6px var(--page-gutter) 8px;
+  padding: 3px;
+  gap: 2px;
+  border-radius: var(--radius-pill);
+  background-color: var(--tertiary-system-fill);
+}
+
+.library-home .lib-seg__item {
+  height: 34px;
+  min-height: 34px;
+  border-radius: var(--radius-pill);
+}
+
+.library-home .lib-seg__item--active {
+  background-color: var(--system-background);
+  box-shadow: var(--shadow-sm);
+}
+
+.library-home .lib-seg__text {
+  color: var(--secondary-label);
+  font-size: var(--font-subhead);
+  font-weight: var(--weight-medium);
+}
+
+.library-home .lib-seg__item--active .lib-seg__text {
+  color: var(--label);
+  font-weight: var(--weight-semibold);
+}
+
+.library-home .library__search-bar {
+  padding: 4px var(--page-gutter) 0;
+}
+
+.library-home .lib-section-head {
+  padding: 14px 18px 4px;
+  min-height: 36px;
+}
+
+.library-home .lib-section-head__title {
+  font-size: var(--font-headline);
+  font-weight: var(--weight-bold);
+}
+
+.library-home .lib-section-head__count {
+  color: var(--secondary-label);
+  font-size: var(--font-caption1);
+}
+
+.library-home .lib-strip {
+  height: 164px;
+}
+
+.library-home .lib-strip__row {
+  padding: 6px var(--page-gutter) 0;
+  gap: var(--space-3);
+}
+
+.library-home .lib-pl-card {
+  width: 104px;
+}
+
+.library-home .lib-pl-card__cover {
+  width: 104px;
+  height: 104px;
+  border-radius: 16px;
+  box-shadow: var(--shadow-sm);
+}
+
+.library-home .lib-pl-card__name {
+  margin-top: 8px;
+  font-size: var(--font-footnote);
+}
+
+.library-home .lib-pl-card__sub {
+  font-size: var(--font-caption2);
+}
+
+/* Song rows sit on one grouped white card with rounded outer corners. */
+.library-home .library__list {
+  margin-left: var(--page-gutter);
+  margin-right: var(--page-gutter);
+  width: auto;
+  border-radius: var(--radius-grouped);
+  background-color: var(--secondary-system-grouped-background);
+  overflow: hidden;
+}
+
+.library-home .song-row {
+  padding-left: var(--space-3);
+  padding-right: var(--space-3);
+}
+
+.library-home .song-row__cover {
+  border-radius: var(--radius-sm);
+}
+
+.library-home .song-row__title {
+  font-size: var(--font-callout);
+}
+
+.library-home .library-toolbar {
+  padding: 8px var(--page-gutter);
+  gap: var(--space-2);
+}
+
+.library-home .lib-src-card {
+  border-radius: 16px;
+  box-shadow: var(--shadow-sm);
+}
+
+.library-home .library-toolbar__btn {
+  height: 36px;
+  border-radius: var(--radius-pill);
+}
+
+.library-home .library-toolbar__btn-text,
+.library-home .library-toolbar__btn-text-primary {
+  font-size: var(--font-footnote);
+}
+
+.library-home--wide .library__topbar {
+  padding: 12px 32px 4px;
+}
+
+.library-home--wide .lib-seg {
+  margin: 10px auto 8px;
+}
+
+.library-home--wide .lib-strip__row {
+  padding: 6px 32px 0;
+  gap: var(--space-4);
+}
+
+.library-home--wide .lib-pl-card,
+.library-home--wide .lib-pl-card__cover {
+  width: 120px;
+}
+
+.library-home--wide .lib-pl-card__cover {
+  height: 120px;
+  border-radius: 18px;
+}
+
+.library-home--wide .library__list {
+  margin-left: 32px;
+  margin-right: 32px;
+}

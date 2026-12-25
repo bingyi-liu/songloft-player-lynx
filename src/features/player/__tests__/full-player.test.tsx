@@ -19,7 +19,7 @@ import { installBackRouter } from '../../../__tests__/_render-mocks.js'
  * subscriptions crash the ReactLynx Vitest tree, so they are mocked to static
  * stand-ins (real ones ship on-device). `useNavigate` is stubbed so the page can
  * render without a RouterProvider. Assertions check the real rendered structure
- * (title, artist, "Now Playing", play glyph, formatted times), not fixtures.
+ * (title, artist, play glyph, formatted times), not fixtures.
  */
 const { navigateSpy, writePrefSpy, favoriteToggleSpy } = vi.hoisted(() => ({
   navigateSpy: vi.fn(),
@@ -121,11 +121,11 @@ async function renderPage() {
 test('renders the now-playing header, song meta and transport', async () => {
   const { queryByText, queryAllByText, queryByTestId, queryAllByTestId } = await renderPage()
 
-  // Narrow (the env reports no width, so `mobile`): the header shows the **album**,
-  // because the song title is already right below the cover. "Now Playing" is the
-  // wide-layout header instead — asserted in `full-player-responsive.test.tsx`.
-  expect(queryByText('Mock Album')).toBeInTheDocument()
-  expect(queryByText('Now Playing')).not.toBeInTheDocument()
+  // The top bar is `[collapse | device switch | more]` only — no album/eyebrow.
+  const topbar = queryByTestId('full-player-topbar')
+  expect(topbar).toBeInTheDocument()
+  expect(topbar!.textContent).not.toContain('Mock Album')
+  expect(topbar!.textContent).not.toContain('Now Playing')
   // The mocked Sheet renders the drawer's queue too, so the title/artist also
   // appear in the (open, in-test) drawer row — assert at least one occurrence.
   expect(queryAllByText('Mock Song').length).toBeGreaterThan(0)
@@ -232,7 +232,7 @@ test('closing returns to the last shell tab rather than always home', async () =
   expect(navigate).toHaveBeenCalledWith({ to: '/library', search: {} })
 })
 
-test('the artist and album open their categories and preserve the player origin', async () => {
+test('the artist opens its category and preserves the player origin', async () => {
   const { setLastContentLocation } = await import('../../../shared/nav/shell-navigation.js')
   const { usePlayerStore } = await import('../store/player-store.js')
   const source = { pathname: '/library/folders', search: { path: '/music/rock' } }
@@ -241,7 +241,7 @@ test('the artist and album open their categories and preserve the player origin'
   const { getByTestId } = await renderPage()
   const song = usePlayerStore.getState().currentSong
   try {
-    for (const [field, value] of [['artist', 'Mock Artist'], ['album', 'Mock Album']]) {
+    for (const [field, value] of [['artist', 'Mock Artist']] as const) {
       const link = getByTestId(`song-metadata-${field}`) as HTMLElement & {
         eventMap: Record<string, (event: { stopPropagation: () => void }) => Promise<void>>
       }

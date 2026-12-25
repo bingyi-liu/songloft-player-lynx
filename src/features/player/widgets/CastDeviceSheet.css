@@ -1,0 +1,295 @@
+/* 「切换设备」 cast-target sheet. Uses the shared drawer__ scaffolding from
+   SheetShell.css; only sheet-specific classes live here. */
+
+/* ── v11: centered device switcher card (not a bottom sheet) ─────────── */
+.cast-sheet {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 100;
+}
+
+.cast-sheet__backdrop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: var(--backdrop);
+}
+
+.cast-sheet__panel-wrap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cast-sheet__panel {
+  width: calc(100% - 48px);
+  max-width: 360px;
+  max-height: 72vh;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-xl);
+  background-color: transparent;
+  background-image: none;
+  border: 1px solid var(--material-border);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+
+.cast-sheet .ui-modal-material--dialog {
+  border-radius: var(--radius-xl);
+}
+
+.cast-sheet__nav {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-4) var(--space-4) var(--space-2);
+}
+
+.cast-sheet__title {
+  flex: 1;
+  min-width: 0;
+  color: var(--label);
+  font-size: var(--font-headline);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cast-sheet__close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-pill);
+  background-color: var(--quaternary-system-fill);
+  flex: none;
+}
+
+.cast-sheet__scroll {
+  flex: 1;
+  min-height: 0;
+}
+
+.cast-sheet__group {
+  flex-shrink: 0;
+  margin: var(--space-1) var(--space-4) var(--space-4);
+  border-radius: var(--radius-xl);
+  background-color: var(--secondary-system-grouped-background);
+  overflow: hidden;
+}
+
+.cast-sheet__row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  min-height: 66px;
+  padding: 11px 14px;
+  gap: 12px;
+}
+
+.cast-sheet__row + .cast-sheet__row {
+  border-top: 1px solid var(--separator);
+}
+
+.cast-sheet__row--offline {
+  opacity: 0.45;
+}
+
+.cast-sheet__row--current {
+  background-color: var(--tint-fill);
+}
+
+.cast-sheet__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  flex: none;
+}
+
+.cast-sheet__icon--local,
+.cast-sheet__icon--speaker {
+  background-color: var(--accent);
+}
+
+.cast-sheet__icon--group {
+  background-color: var(--system-purple);
+}
+
+.cast-sheet__icon--offline {
+  background-color: var(--system-gray);
+}
+
+.cast-sheet__copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.cast-sheet__name {
+  color: var(--label);
+  font-size: var(--font-subhead);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cast-sheet__sub {
+  margin-top: var(--space-half);
+  color: var(--secondary-label);
+  font-size: var(--font-caption1);
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cast-sheet__offline {
+  color: var(--secondary-label);
+  font-size: var(--font-caption1);
+  flex: none;
+}
+
+.cast-sheet__state {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  padding: var(--space-1) var(--space-4);
+  border-top: 1px solid var(--separator);
+}
+
+.cast-sheet__state-text {
+  color: var(--secondary-label);
+  font-size: var(--font-footnote);
+}
+
+.cast-sheet__state-text--error {
+  color: var(--system-red);
+}
+
+.cast-sheet__retry {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap-target);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  background-color: var(--tertiary-system-fill);
+}
+
+.cast-sheet__retry-text {
+  color: var(--accent);
+  font-size: var(--font-footnote);
+  font-weight: var(--weight-semibold);
+}
+
+.cast-sheet__check {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-pill);
+  background-color: var(--accent);
+  flex: none;
+}
+
+.cast-sheet__error {
+  flex-shrink: 0;
+  padding: 0 var(--space-5) var(--space-3);
+  color: var(--system-red);
+  font-size: var(--font-footnote);
+}
+
+
+/* ── v14 dropdown anchored under the device-switch trigger ───────────── */
+.cast-sheet {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 100;
+}
+
+.cast-sheet__backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 100;
+  background-color: transparent;
+}
+
+.cast-sheet__panel {
+  position: fixed;
+  z-index: 101;
+  width: 268px;
+  max-width: calc(100vw - 16px);
+  max-height: 72vh;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-dock);
+  background-color: transparent;
+  background-image: none;
+  border: 1px solid var(--material-border);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+
+.cast-sheet .ui-modal-material--dialog {
+  border-radius: var(--radius-dock);
+}
+
+.cast-sheet__nav {
+  padding: var(--space-3) var(--space-3) var(--space-1);
+}
+
+.cast-sheet__title {
+  font-size: var(--font-subhead);
+}
+
+.cast-sheet__group {
+  margin: var(--space-half) var(--space-2) var(--space-2);
+  border-radius: var(--radius-lg);
+}
+
+.cast-sheet__row {
+  min-height: 56px;
+  padding: 8px 10px;
+  gap: 10px;
+}
+
+.cast-sheet__icon {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+}
+
+.cast-sheet__name {
+  font-size: var(--font-footnote);
+}
+
+.cast-sheet__sub {
+  font-size: var(--font-caption2);
+}

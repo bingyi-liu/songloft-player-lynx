@@ -35,9 +35,10 @@ test('the full-player artwork shares its frame radius and metadata has separate 
   expect(artist).toMatch(/font-size:\s*var\(--font-callout\)/)
   expect(artist).toMatch(/font-weight:\s*var\(--weight-regular\)/)
   expect(artist).toMatch(/color:\s*var\(--player-secondary\)/)
-  // Album & eyebrow: footnote / caption1, semibold (not bold) eyebrow.
-  expect(ruleFor(FULL, '.full-player__album')).toMatch(/font-size:\s*var\(--font-footnote\)/)
-  expect(ruleFor(FULL, '.full-player__eyebrow')).toMatch(/font-weight:\s*var\(--weight-semibold\)/)
+  // Top bar: device switch centered between the two 44px side slots.
+  expect(ruleFor(FULL, '.full-player__topbar-center')).toMatch(/flex:\s*1/)
+  expect(ruleFor(FULL, '.full-player__topbar-center')).toMatch(/justify-content:\s*center/)
+  expect(ruleFor(FULL, '.full-player__cast-pill')).toMatch(/max-width:/)
 })
 
 test('the video badge / note geometry is tokenized, not hardcoded', () => {
@@ -72,11 +73,13 @@ test('the progress rail + thumb use the Apple fills, the thumb white', () => {
 })
 
 test('the mini-player typography + cover radius + progress rail migrated', () => {
+  // v12 compact capsule: 13.5px/600 title, 11px sub, 10px cover, 40px row.
   const title = ruleFor(MINI, '.mini-player__title')
-  expect(title).toMatch(/font-size:\s*var\(--font-subhead\)/)
-  expect(title).toMatch(/font-weight:\s*var\(--weight-regular\)/)
-  expect(ruleFor(MINI, '.mini-player__subtitle')).toMatch(/margin-top:\s*var\(--space-half\)/)
-  expect(ruleFor(MINI, '.mini-player__cover')).toMatch(/border-radius:\s*var\(--radius-xs\)/)
+  expect(title).toMatch(/font-size:\s*13\.5px/)
+  expect(title).toMatch(/font-weight:\s*var\(--weight-semibold\)/)
+  expect(ruleFor(MINI, '.mini-player__subtitle')).toMatch(/font-size:\s*11px/)
+  expect(ruleFor(MINI, '.mini-player__cover')).toMatch(/border-radius:\s*10px/)
+  expect(ruleFor(MINI, '.mini-player__row')).toMatch(/height:\s*40px/)
   expect(ruleFor(MINI, '.mini-player__progress')).toMatch(
     /background-color:\s*var\(--quaternary-system-fill\)/,
   )

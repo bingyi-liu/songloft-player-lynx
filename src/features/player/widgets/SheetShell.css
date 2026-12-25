@@ -234,3 +234,126 @@
   color: var(--secondary-label);
   font-size: var(--font-callout);
 }
+
+
+/* ── v15 redesigned play queue sheet ──────────────────────────────────── */
+.drawer__panel--queue {
+  height: 76%;
+  border-top-left-radius: var(--radius-dock);
+  border-top-right-radius: var(--radius-dock);
+}
+
+.drawer__panel--queue-side {
+  padding: var(--space-4) 0;
+  border-radius: var(--radius-lg);
+}
+
+.drawer__panel--queue .drawer__handle-wrap {
+  padding: 10px 0 4px;
+}
+
+.drawer__panel--queue .drawer__handle {
+  width: 40px;
+  height: 4px;
+  background-color: var(--separator);
+}
+
+.drawer__panel--queue .drawer__header {
+  padding: 4px var(--space-5) var(--space-3);
+  gap: var(--space-2);
+}
+
+.drawer__panel--queue .drawer__title {
+  font-size: var(--font-title3);
+  font-weight: var(--weight-bold);
+}
+
+.drawer__panel--queue .drawer__count {
+  padding: 3px 8px;
+  border-radius: var(--radius-pill);
+  background-color: var(--tertiary-system-fill);
+  color: var(--secondary-label);
+  font-size: var(--font-caption2);
+  font-weight: var(--weight-semibold);
+}
+
+.drawer__panel--queue .drawer__actions {
+  gap: var(--space-2);
+  padding: 0 var(--space-4) var(--space-2);
+}
+
+.drawer__panel--queue .drawer__action {
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  background-color: var(--quaternary-system-fill);
+}
+
+.drawer__panel--queue .drawer__action-label {
+  color: var(--label);
+  font-size: var(--font-footnote);
+  font-weight: var(--weight-semibold);
+}
+
+.drawer__window {
+  padding: 0 var(--space-2);
+}
+
+.drawer__row {
+  gap: var(--space-3);
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+}
+
+.drawer__row--active {
+  background-color: var(--tint-fill);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.drawer__row-cover {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background-color: var(--tertiary-system-fill);
+}
+
+.drawer__row-cover-img {
+  width: 100%;
+  height: 100%;
+}
+
+.drawer__row-meta {
+  gap: 1px;
+}
+
+.drawer__row-title {
+  color: var(--label);
+  font-size: var(--font-subhead);
+  font-weight: var(--weight-semibold);
+  line-height: 1.35;
+}
+
+.drawer__row--active .drawer__row-title {
+  color: var(--accent);
+}
+
+.drawer__row-artist {
+  color: var(--secondary-label);
+  font-size: var(--font-caption1);
+}
+
+.drawer__row-remove {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-pill);
+}
+
+.drawer__row-remove-glyph {
+  color: var(--tertiary-label);
+  font-size: var(--font-footnote);
+}

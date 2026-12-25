@@ -17,6 +17,7 @@ import { SongRowOverlays } from './shared/ui/SongRowOverlays.js'
 import { SplashScreen } from './shared/ui/SplashScreen.js'
 import { ToastHost } from './shared/ui/ToastHost.js'
 import { AudioTrackSheet } from './features/player/widgets/AudioTrackSheet.js'
+import { CastDeviceSheet } from './features/player/widgets/CastDeviceSheet.js'
 import { UpdateStartup } from './core/updater/UpdateStartup.js'
 import { desktopConfig } from './desktop/client.js'
 import { DesktopCookieHost } from './desktop/CookieHost.js'
@@ -59,10 +60,15 @@ class RouteErrorBoundary extends Component<{ children: ReactNode }, { hasError: 
 }
 import { evaluateAuthGuard, isAuthTransitionPending, useAuthStore } from './features/auth/store/index.js'
 import { LoginPage } from './features/auth/pages/LoginPage.js'
-import { AddSongsPage, CategorySongsPage, FolderContentPage, LibraryLayout, LibraryPage, TagSongsPage } from './features/library/index.js'
-import { migrateLibrarySearch, type LibraryViewKey } from './features/library/domain/library-views.js'
+import { AddSongsPage, CategorySongsPage, FolderContentPage, LibraryHomePage, LibraryLayout, LibraryPlaylistsPage, TagSongsPage } from './features/library/index.js'
+import { isLibraryTab, type LibraryTab } from './features/library/domain/library-tabs.js'
 import { CreatePlaylistPage, EditPlaylistPage, PlaylistDetailPage } from './features/playlist/index.js'
-import { HomePage } from './features/home/index.js'
+import { HomeEntryPage } from './features/discover/pages/HomeEntryPage.js'
+import { AllPlaylistsPage } from './features/discover/pages/AllPlaylistsPage.js'
+import { AllChartsPage } from './features/discover/pages/AllChartsPage.js'
+import { ChartDetailPage } from './features/discover/pages/ChartDetailPage.js'
+import { DiscoverPlaylistDetailPage } from './features/discover/pages/DiscoverPlaylistDetailPage.js'
+import { SearchPage } from './features/discover/pages/SearchPage.js'
 import { AboutPage, AppearancePage, CacheManagePage, DataPage, DiagnosticsPage, LicensesPage, PlaybackPage, ProxySettingsPage, ServerEditPage, ServerListPage, SettingsPage, ThemeCatalogPage } from './features/settings/index.js'
 import { PersonalTokensPage } from './features/settings/pages/PersonalTokensPage.js'
 import { DuplicateCheckPage, LibraryOpsPage } from './features/library-ops/index.js'
@@ -139,6 +145,7 @@ export function RootRouteView() {
         * rendered unstyled and unclickable).
         */}
       <SongRowOverlays />
+      <CastDeviceSheet />
       <AudioTrackSheet />
       {desktopConfig() ? <DesktopCookieHost /> : null}
     </ThemeProvider>
@@ -230,7 +237,7 @@ const listRoute = createRoute({
     search.launch === true
       ? { launch: true, ...(typeof search.after === 'string' && { after: search.after }) }
       : {},
-  component: HomePage,
+  component: HomeEntryPage,
 })
 
 /**
@@ -251,19 +258,24 @@ const libraryLayoutRoute = createRoute({
   component: LibraryLayout,
 })
 
-const libraryRoute = createRoute({
-  getParentRoute: () => libraryLayoutRoute,
+/**
+ * `/library` — redesigned library (收藏 / 本地 / WebDAV). The legacy `?view=`
+ * parameter is still accepted (Home / Settings links and the back policy pass
+ * it) and mapped onto one of the three tabs.
+ */
+const libraryHomeRoute = createRoute({
+  getParentRoute: () => shellRoute,
   path: '/library',
-  // `?view=<LibraryViewKey>` drives the active view (14-view model) so it
-  // survives remounts and is restored when returning from a drill-in. `view`
-  // is OPTIONAL so plain `navigate({ to: '/library' })` (shell nav) stays
-  // valid and defaults to the first visible view. Old four-tab values
-  // (`songs`/`facets`/`playlists` + `field`) are migrated, not rejected —
-  // deep links and the shell's `getLastLibrarySearch()` restoration both pass
-  // through here.
-  validateSearch: (search: Record<string, unknown>): { view?: LibraryViewKey } =>
-    migrateLibrarySearch(search),
-  component: LibraryPage,
+  validateSearch: (search: Record<string, unknown>): { tab?: LibraryTab } =>
+    isLibraryTab(search.tab) ? { tab: search.tab } : {},
+  component: LibraryHomePage,
+})
+
+/** `/library/playlists` — full playlist management (back to `/library`). */
+const libraryPlaylistsRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/library/playlists',
+  component: LibraryPlaylistsPage,
 })
 
 const settingsRoute = createRoute({
@@ -526,6 +538,53 @@ const editPlaylistRoute = createRoute({
   component: EditPlaylistPage,
 })
 
+/** `/discover/*` — online discovery feed powered by the lxmusic plugin. */
+const discoverPlaylistsRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/discover/playlists',
+  validateSearch: (search: Record<string, unknown>): { keyword?: string; title?: string } => ({
+    ...(typeof search.keyword === 'string' && search.keyword.trim() ? { keyword: search.keyword.trim() } : {}),
+    ...(typeof search.title === 'string' && search.title.trim() ? { title: search.title.trim() } : {}),
+  }),
+  component: AllPlaylistsPage,
+})
+
+const discoverPlaylistDetailRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/discover/playlists/$source/$id',
+  validateSearch: (search: Record<string, unknown>): { name?: string; cover?: string } => ({
+    ...(typeof search.name === 'string' ? { name: search.name } : {}),
+    ...(typeof search.cover === 'string' ? { cover: search.cover } : {}),
+  }),
+  component: DiscoverPlaylistDetailPage,
+})
+
+const discoverChartsRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/discover/charts',
+  component: AllChartsPage,
+})
+
+const discoverChartDetailRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/discover/charts/$source/$board',
+  validateSearch: (search: Record<string, unknown>): { name?: string; cover?: string } => ({
+    ...(typeof search.name === 'string' ? { name: search.name } : {}),
+    ...(typeof search.cover === 'string' ? { cover: search.cover } : {}),
+  }),
+  component: ChartDetailPage,
+})
+
+const discoverSearchRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/discover/search',
+  validateSearch: (search: Record<string, unknown>): { keyword?: string } =>
+    typeof search.keyword === 'string' && search.keyword.trim()
+      ? { keyword: search.keyword.trim() }
+      : {},
+  component: SearchPage,
+})
+
 const routeTree = rootRoute.addChildren([
   loginRoute,
   deviceCacheRoute,
@@ -536,8 +595,14 @@ const routeTree = rootRoute.addChildren([
     equalizerRoute,
     fullVideoRoute,
     listRoute,
+    discoverPlaylistsRoute,
+    discoverPlaylistDetailRoute,
+    discoverChartsRoute,
+    discoverChartDetailRoute,
+    discoverSearchRoute,
+    libraryHomeRoute,
+    libraryPlaylistsRoute,
     libraryLayoutRoute.addChildren([
-      libraryRoute,
       addSongsRoute,
       createPlaylistRoute,
       editPlaylistRoute,

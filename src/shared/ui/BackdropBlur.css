@@ -77,3 +77,10 @@
     inset 0 -2px 5px var(--material-ramp-bottom);
   pointer-events: none;
 }
+
+/* Floating menu card: standard blur (no capsule optical glass — the circular
+   capsule SDF lens is only valid for short pill shapes). */
+.ui-backdrop-blur--menu {
+  z-index: -2;
+  border-radius: var(--radius-dock);
+}

@@ -103,10 +103,10 @@ export function HomePage() {
     void navigate({ to: '/playlists/$id', params: { id: String(id) } })
   }
   const viewAllPlaylists = () => {
-    void navigate({ to: '/library', search: { view: 'playlist_normal' } })
+    void navigate({ to: '/library', search: { tab: 'favorites' } })
   }
   const viewAllRadios = () => {
-    void navigate({ to: '/library', search: { view: 'playlist_radio' } })
+    void navigate({ to: '/library/playlists' })
   }
   const createPlaylist = () => {
     void navigate({ to: '/playlists/create' })

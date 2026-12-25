@@ -1,103 +1,76 @@
 /*
  * Mini-player — the floating capsule above the nav.
  *
- * Narrow: a fixed overlay stacked above the bottom-bar capsule with a gap —
- * the iOS-26 two-layer look (player capsule over nav capsule, content
- * scrolling under both). Own z-index (91) per the Lynx fixed rule: fixed
- * elements re-stack at the page root by their own value, so it must sit above
- * the nav capsule (90) and below the app's overlay level (100). The fixed
- * positioning brings its own insets, so the in-flow margins are zeroed.
+ * Layout (v12 compact media bar):
+ *   [cover 32] [title / artist] [queue] [play] over a 2px progress line pinned
+ * to the bottom edge. Device switching lives in the page top-right chip.
  *
- * Wide: in-flow at the foot of the content column (iPadOS-style — the control
- * bar lives in the content area, never spanning the sidebar); side + bottom
- * margins give it the floating gap. --radius-pill + --shadow-md make it the
- * one floating element that earns a shadow (Muse §3.5). LUNA tokens only.
+ * Narrow: fixed overlay stacked above the bottom-bar capsule (z-index 91, below
+ * overlays at 100). Wide: in-flow at the foot of the content column. Material
+ * (BackdropBlur + ui-capsule-material) owns tint/blur; the capsule keeps its
+ * own shadow for the scroll-edge effect.
  */
 
 .mini-player {
-  /* Containing block for the panel-mode blur layer. Load-bearing on **wide**,
-     where this capsule is in flow: an inset-0 absolute child of a static box
-     resolves against the nearest positioned ancestor instead, which would stretch
-     the blur across the whole content column. The narrow rule below replaces this
-     with `fixed`, which is a containing block too. */
   position: relative;
   display: flex;
   flex-direction: column;
   margin: 0 var(--space-2) var(--space-2);
-  /* The shared child material paints its tint and rims after the native blur. */
   background-color: transparent;
   border-radius: var(--radius-pill);
   box-shadow: var(--shadow-md);
-  /* See `.shell--scrolled` in ShellLayout.css: the drop shadow is the one
-     channel the scroll-edge effect animates, on the base rule so the exit
-     animates too. Fill and blur are never animated (HIG §10). */
   transition: box-shadow var(--duration-normal) var(--ease-default);
+  padding: 2px 0;
   overflow: hidden;
 }
 
-/* Dim foreground controls on press while preserving the optical material.
- * Fading the entire capsule would expose sharp content through the blur. */
 .mini-player:active .mini-player__row {
   opacity: var(--press-opacity);
 }
 
-/* Scroll-edge: only the outer shadow grows. The material leaf owns the rim. */
 .shell--narrow.shell--scrolled .mini-player {
   box-shadow: var(--shadow-lg);
 }
 
-/* Narrow: fixed floating layer — 76px = nav capsule (64) + bottom offset (8)
-   + gap between the two capsules (4). Translucent like the nav capsule. */
+/* Narrow: fixed floating layer — 76px = nav capsule (64) + bottom offset (8) + gap (4). */
 .shell--narrow .mini-player {
   position: fixed;
-  /* Fixed, so `.shell`'s horizontal safe-area padding does not apply — same
-     reason the nav capsule adds the side insets itself. */
   left: calc(var(--space-3) + var(--safe-left));
   right: calc(var(--space-3) + var(--safe-right));
-  bottom: calc(76px + var(--safe-bottom));
+  bottom: calc(var(--bottombar-height) + var(--space-2) + var(--safe-bottom));
   margin: 0;
+  padding: 2px 0;
+  border-top-left-radius: var(--radius-dock);
+  border-top-right-radius: var(--radius-dock);
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
   background-color: transparent;
+  box-shadow: none;
   z-index: 91;
 }
 
-/* Wide: a touch more side gap and clear the bottom safe-area inset via margin
-   (the bar floats above the home indicator rather than docking into it). */
+/* Wide: in-flow with side gap and bottom safe-area inset. */
 .shell--wide .mini-player {
   margin: 0 var(--page-gutter) calc(var(--space-3) + var(--safe-bottom));
-  /* Keep the negative blur and tint layers above the content column's background. */
   z-index: 0;
 }
 
-/*
- * The track. Two things were wrong with `background-color: var(--separator)`:
- *
- *  - `--line` is a separator token ("structure — hairline separators, only
- *    structural"), and DESIGN.md §3.3 names using a separator colour as a
- *    background as its example of redefining a semantic colour;
- *  - it is opaque and full-bleed across the mini-player's glass capsule, so a
- *    3px strip of the material is replaced rather than tinted — the same defect
- *    as the old `.song-row` fill, just 3px tall.
- *
- * `--quaternary-system-fill` is the on-material fill and lands at almost exactly
- * the same visual weight (light: #f3f3f3 over the capsule vs `--line` #ececee;
- * dark: ~#252529 vs #26262c), so this is a semantics + material fix, not a
- * restyle.
- *
- * The pill radius is iOS's progress-view shape, and it also makes the accent
- * fill below a bounded object rather than a full-bleed opaque bar (DESIGN.md
- * §3.4: colour on glass is for status indicators and primary actions — the
- * played portion qualifies, its track does not).
- */
 .mini-player__progress {
-  width: 100%;
-  height: 3px;
-  border-radius: var(--radius-pill);
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  height: 2px;
+  margin: 0;
+  border-radius: 0;
   background-color: var(--quaternary-system-fill);
+  overflow: hidden;
 }
 
 .mini-player__progress-fill {
-  height: 3px;
-  border-radius: var(--radius-pill);
+  height: 100%;
+  border-radius: 0;
   background-color: var(--accent);
 }
 
@@ -106,23 +79,20 @@
   transition: opacity var(--duration-fast) var(--ease-default);
   flex-direction: row;
   align-items: center;
-  /* Fixed 48px row (the iOS-26 attached-player look): the 36px cover and the
-     two one-line meta rows centre in it, and NOTHING can grow the capsule —
-     the shell's --nav-inset: 144px tier is sized against a constant ~53px
-     player, so a wrapping title wouldn't just look wrong, it would re-hide
-     list tails under the capsule. Height stays content-independent with or
-     without a subtitle, whatever the font metrics. No vertical padding:
-     centre via align-items, so the number needs no box-sizing reasoning
-     (Web views default to content-box; see `.proxy-settings__input`). */
-  height: 48px;
-  padding: 0 var(--space-3);
+  /* v12: 40px row; the 2px progress line is pinned to the capsule's bottom
+     edge. Fixed height keeps the shell --nav-inset math stable. */
+  height: 40px;
+  padding: 0 6px 0 8px;
+  gap: 8px;
+  position: relative;
+  z-index: 1;
 }
 
 .mini-player__cover {
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   flex-shrink: 0;
-  border-radius: var(--radius-xs);
+  border-radius: 10px;
   background-color: var(--tertiary-system-fill);
 }
 
@@ -134,23 +104,13 @@
   display: flex;
   flex-direction: column;
   flex: 1;
-  /* `min-width: 0` lets the column shrink below its content so the one-line
-     rules below can ellipsize — a flex item's automatic minimum size would
-     keep the row at content width and push the play button out instead
-     (same trap as `.play-history__title`). */
   min-width: 0;
-  margin-left: var(--space-3);
-  /* Right gap to the transport cluster — the same space-2 the play button's
-     own margin-left used to provide before the transport group was added. */
-  margin-right: var(--space-2);
 }
 
-/* Both meta lines are one line, ellipsized on overflow — the standard trio
- * (survives both the native and the web encode), matching `.song-row__*`. */
 .mini-player__title {
   color: var(--label);
-  font-size: var(--font-subhead);
-  font-weight: var(--weight-regular);
+  font-size: 13.5px;
+  font-weight: var(--weight-semibold);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -158,37 +118,14 @@
 
 .mini-player__subtitle {
   color: var(--secondary-label);
-  font-size: var(--font-caption1);
-  margin-top: var(--space-half);
+  font-size: 11px;
+  margin-top: 1px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/*
- * 44px tap target around the 36px disc. A 44px *disc* would fit the row (44 < 48,
- * so the capsule height the --nav-inset tiers depend on is safe either way) but
- * would leave 2px of capsule above and below it — a coloured ball filling the
- * player. HIG's minimum is the touch target, so the box grows and the disc does
- * not. The wrapper inherits the row gap and the no-shrink; the disc centres in it.
- */
-/*
- * Transport cluster: prev · play/pause · next, grouped so the three read as one
- * control. Added so the mini player lets the user skip tracks without opening the
- * full player — the standard mini-bar affordance Spotify, YouTube Music and the
- * Chinese players (NetEase, QQ) all ship. The group takes the margin-left the
- * play-hit used to own, so the cluster sits at the same distance from the meta
- * column as the lone play button once did.
- */
-.mini-player__transport {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  flex-shrink: 0;
-  gap: var(--space-1);
-  margin-left: var(--space-2);
-}
-
+/* 44px tap target around the 32px disc; the 44px box fits the 44px capsule. */
 .mini-player__play-hit {
   display: flex;
   align-items: center;
@@ -198,20 +135,17 @@
   flex-shrink: 0;
 }
 
-/* Play button — Muse primary: ink fill + accent-contrast glyph. */
 .mini-player__play {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   border-radius: var(--radius-pill);
   background-color: var(--accent);
 }
 
-/* Prev/next tap target inside the transport cluster. Same 44px square as the
-   play button's hit area; transparent background — only the glyph is visible,
-   matching the full player's secondary controls (PlayControls.css). */
+/* Queue tap target (44px square); the 32px disc inside matches the play disc. */
 .mini-player__btn {
   display: flex;
   align-items: center;
@@ -219,63 +153,122 @@
   width: var(--tap-target);
   height: var(--tap-target);
   border-radius: var(--radius-pill);
+  flex-shrink: 0;
 }
 
-.mini-player__btn--disabled {
-  opacity: 0.35;
-}
-
-/*
- * Favorite button: visible only on wide screens. On narrow, the transport
- * cluster already fills the right edge of a phone-width capsule; a fourth
- * button would crowd the meta text. On wide, the content column has room
- * and the user is likely at a desk where a quick tap-to-like earns more
- * than opening the full player. Hidden via `display: none` rather than a
- * conditional render so the hook stays mounted and the favorite state
- * never desyncs while the layout reflows.
- */
-.mini-player__favorite {
-  display: none;
+.mini-player__queue {
+  display: flex;
   align-items: center;
   justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-pill);
+  background-color: var(--quaternary-system-fill);
+}
+
+/* Desktop: keep the v7 capsule compact and centered instead of stretching it
+   across the whole content column. */
+.shell--wide .mini-player {
+  align-self: center;
+  width: calc(100% - var(--space-10));
+  max-width: 760px;
+  margin: 0 auto var(--space-3);
+}
+
+
+/* ── v8 media dock: one floating surface (player + navigation) ─────────── */
+.dock-sheet {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 0;
+  border-radius: var(--radius-dock);
+  background-color: var(--secondary-system-grouped-background);
+  box-shadow: inset 0 1px 0 var(--material-highlight);
+  pointer-events: none;
+}
+
+.shell--narrow .mini-player .ui-backdrop-blur--pill,
+.shell--narrow .mini-player .ui-capsule-material,
+.shell--narrow .mini-player .dock-sheet {
+  border-radius: var(--radius-dock) var(--radius-dock) 0 0;
+}
+
+.shell--wide .mini-player {
+  border-top-left-radius: var(--radius-dock);
+  border-top-right-radius: var(--radius-dock);
+  border-bottom-left-radius: var(--radius-dock);
+  border-bottom-right-radius: var(--radius-dock);
+  padding: 2px 0;
+}
+
+.shell--wide .mini-player .ui-backdrop-blur--pill,
+.shell--wide .mini-player .ui-capsule-material,
+.shell--wide .mini-player .dock-sheet {
+  border-radius: var(--radius-dock);
+}
+
+
+/* ── v9 bottom acrylic media bar (nav moved to left drawer) ──────────── */
+.shell--narrow .mini-player {
+  left: calc(var(--space-3) + var(--safe-left));
+  right: calc(var(--space-3) + var(--safe-right));
+  bottom: calc(var(--space-2) + var(--safe-bottom));
+  border-top-left-radius: var(--radius-dock);
+  border-top-right-radius: var(--radius-dock);
+  border-bottom-left-radius: var(--radius-dock);
+  border-bottom-right-radius: var(--radius-dock);
+  box-shadow: var(--shadow-md);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+}
+
+.shell--narrow .mini-player .ui-backdrop-blur--pill,
+.shell--narrow .mini-player .ui-capsule-material,
+.shell--narrow .mini-player .dock-sheet {
+  border-top-left-radius: var(--radius-dock);
+  border-top-right-radius: var(--radius-dock);
+  border-bottom-left-radius: var(--radius-dock);
+  border-bottom-right-radius: var(--radius-dock);
+}
+
+.shell--narrow .mini-player .dock-sheet {
+  background-color: var(--acrylic-fill-soft);
+  box-shadow: inset 0 0 0 1px var(--acrylic-border), inset 0 1px 0 var(--material-highlight);
+}
+
+/* ── v10 mobile media bar: no left device chip ───────────────────────── */
+/* Row padding/gap now live in the base row rule above. */
+
+
+
+/* ── v14 minimal mini-player: plain icon controls, no colored discs ───── */
+.mini-player__play,
+.mini-player__queue {
+  width: 36px;
+  height: 36px;
+  border-radius: 0;
+  background-color: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.mini-player__play-hit,
+.mini-player__btn {
   width: var(--tap-target);
   height: var(--tap-target);
-  flex-shrink: 0;
-  border-radius: var(--radius-pill);
-  margin-left: var(--space-1);
 }
 
-.shell--wide .mini-player__favorite {
-  display: flex;
+.mini-player {
+  box-shadow: var(--shadow-sm);
 }
 
-/* Pending toggle — dim the button while the mutation is in flight so a
-   double-tap cannot dispatch two requests. */
-.mini-player__favorite--pending {
-  opacity: 0.5;
+.shell--narrow.shell--scrolled .mini-player {
+  box-shadow: var(--shadow-md);
 }
 
-/* Volume trigger. Hidden on narrow for the same reason as the favorite:
-   the transport cluster already fills a phone-width capsule, and hardware
-   keys are the natural volume control there. */
-.mini-player__volume {
-  display: none;
-  margin-left: var(--space-1);
-}
-
-.shell--wide .mini-player__volume {
-  display: flex;
-}
-
-/* Queue and overflow. Wide-only for the same reason as the favorite and
-   volume: the transport cluster already fills a phone-width capsule, and the
-   full player carries the same entries. `display: none` keeps the nodes —
-   including `PlayerMoreMenu`'s hooks — mounted across a breakpoint change. */
-.mini-player__wide-action {
-  display: none;
-  margin-left: var(--space-1);
-}
-
-.shell--wide .mini-player__wide-action {
-  display: flex;
+.mini-player__progress {
+  height: 2px;
 }

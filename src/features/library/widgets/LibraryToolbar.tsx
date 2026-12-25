@@ -74,15 +74,19 @@ export function LibraryToolbar({
 
   return (
     <view className='library-toolbar'>
-      {/* Play all — primary action */}
-      <view
-        className={hasSongs ? 'library-toolbar__btn library-toolbar__btn--primary' : 'library-toolbar__btn library-toolbar__btn--primary library-toolbar__btn--disabled'}
-        bindtap={() => { if (hasSongs) onPlayAll() }}
-        data-testid='library-toolbar-play-all'
-      >
-        <Icon name='play' size={14} color={ICON_COLORS.primaryContent} />
-        <text className='library-toolbar__btn-text-primary'>{t('playlist.playAll')}</text>
-      </view>
+      {/* Play all — primary action (only once there is something to play) */}
+      {hasSongs
+        ? (
+          <view
+            className='library-toolbar__btn library-toolbar__btn--primary'
+            bindtap={onPlayAll}
+            data-testid='library-toolbar-play-all'
+          >
+            <Icon name='play' size={14} color={ICON_COLORS.primaryContent} />
+            <text className='library-toolbar__btn-text-primary'>{t('playlist.playAll')}</text>
+          </view>
+        )
+        : null}
 
       {/* Sort — popover with grouped items + chevron-down hint */}
       <PopoverMenu

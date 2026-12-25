@@ -4,6 +4,24 @@ A ReactLynx + TypeScript rewrite of the Songloft Flutter client, available for A
 
 Learn about the underlying technology: [Lynx official website](https://lynxjs.org/) · [ReactLynx documentation](https://lynxjs.org/react/).
 
+## Custom fork (bingyi-liu)
+
+This is a customized fork of [songloft-org/songloft-player-lynx](https://github.com/songloft-org/songloft-player-lynx) based on upstream `c83c7b0`, focused on mobile UX and playback/lyrics latency:
+
+- **Mobile UI**: compact discover header, 44px source tabs, floating glass search capsule; 44px mini player, named cast chip with anchored dropdown; redesigned queue drawer and library views; card play buttons play the first track before appending.
+- **Player & lyrics**: cover/lyrics pager; uniform lyric row geometry with opacity fade and smooth 1200ms centering; remote plugin songs defer lyric loading by 800ms so audio reaches the source plugin first.
+- **Playback cooperation**: next-track warm-up via Range GET + `warm=1` at ~600ms and 80% progress; cast pauses the previous device before sending with `autoplay`.
+- **Accessibility & theme**: ≥44px touch targets; all visual values come from `src/shared/theme/tokens.css`; glass capsules and consistent radii.
+- **Companion repos**: [songloft-lite](https://github.com/bingyi-liu/songloft-lite) · [lxmusic fused plugin](https://github.com/bingyi-liu/songloft-plugin-lxmusic) · [miot plugin](https://github.com/bingyi-liu/songloft-plugin-miot-lite)
+
+### Mobile screenshots (390×844)
+
+| Discover home | Search results | Full player |
+| --- | --- | --- |
+| <img src="docs/screenshots/mobile-home.png" width="220" alt="Discover home"> | <img src="docs/screenshots/mobile-search.png" width="220" alt="Search results"> | <img src="docs/screenshots/mobile-player.png" width="220" alt="Full player"> |
+| **Lyrics** | **Queue** | **Library** |
+| <img src="docs/screenshots/mobile-lyrics.png" width="220" alt="Lyrics"> | <img src="docs/screenshots/mobile-queue.png" width="220" alt="Queue"> | <img src="docs/screenshots/mobile-library.png" width="220" alt="Library"> |
+
 Settings → Playback → Keep screen on for lyrics is off by default and saved only on this device. When enabled, it keeps the display awake while lyrics are visible (beside the cover on wide screens), even while playback is paused. Returning to the cover, leaving the player, or backgrounding the app restores automatic sleep. Android/iOS/HarmonyOS require a native package with the new screen policy method; older shells safely degrade. Web depends on browser Screen Wake Lock support and permission; denied requests do not interrupt playback.
 
 ## Current status

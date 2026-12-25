@@ -1,0 +1,2825 @@
+/*
+ * Discover (online music via the lxmusic plugin) — tokens from tokens.css only.
+ * Page skeleton mirrors HomePage: fixed header chrome above a single vertical
+ * scroller with a real-height `--nav-inset` tail so the floating mini player /
+ * bottom nav never cover the last row.
+ */
+
+.discover-boot {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--system-grouped-background);
+}
+
+.discover-boot__text {
+  color: var(--secondary-label);
+  font-size: var(--font-subhead);
+}
+
+.discover-page {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  background-color: var(--system-grouped-background);
+}
+
+/* ── top bar ─────────────────────────────────────────────────────────────── */
+
+.discover-topbar {
+  flex: none;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3) 0;
+}
+
+.discover-topbar .discover-tabs {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+}
+
+.discover-topbar--sub {
+  padding-top: var(--space-2);
+  padding-bottom: var(--space-2);
+}
+
+.discover-topbar__title {
+  color: var(--label);
+  font-size: var(--font-title1);
+  font-weight: var(--weight-bold);
+}
+
+.discover-castchip {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 9px 0 5px;
+  border-radius: var(--radius-pill);
+  background-color: var(--secondary-system-grouped-background);
+  border: 1px solid var(--separator);
+  flex-shrink: 0;
+  max-width: 190px;
+}
+
+.discover-castchip__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-pill);
+  background-color: var(--tint-fill);
+  flex-shrink: 0;
+}
+
+.discover-castchip__name {
+  color: var(--label);
+  font-size: var(--font-caption1);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.discover-castchip__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background-color: var(--system-green);
+  flex-shrink: 0;
+}
+
+.discover-topbar__heading {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  color: var(--label);
+  font-size: var(--font-headline);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.discover-back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap-target);
+  height: var(--tap-target);
+  flex: none;
+}
+
+.discover-back--ghost {
+  visibility: hidden;
+}
+
+/* ── platform tabs ───────────────────────────────────────────────────────── */
+
+.discover-tabs {
+  flex: none;
+  width: 100%;
+  height: 44px;
+}
+
+.discover-tabs__row {
+  display: flex;
+  flex-direction: row;
+  width: max-content;
+  height: 44px;
+  padding: 0 var(--page-gutter);
+  gap: var(--space-5);
+}
+
+.discover-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap-target);
+  flex: none;
+}
+
+.discover-tab__text {
+  color: var(--secondary-label);
+  font-size: var(--font-subhead);
+  font-weight: var(--weight-medium);
+}
+
+.discover-tab--active .discover-tab__text {
+  color: var(--label);
+  font-size: var(--font-headline);
+  font-weight: var(--weight-bold);
+}
+
+.discover-tab__line {
+  width: 16px;
+  height: 3px;
+  margin-top: var(--space-half);
+  border-radius: var(--radius-pill);
+  background-color: transparent;
+}
+
+.discover-tab--active .discover-tab__line {
+  background-color: var(--accent);
+}
+
+/* ── search entry / input ────────────────────────────────────────────────── */
+
+.discover-search-entry-wrap {
+  flex: none;
+  padding: var(--space-1) var(--page-gutter) var(--space-2);
+}
+
+.discover-search-entry {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  height: var(--tap-target);
+  padding: 0 var(--space-3);
+  gap: var(--space-2);
+  border-radius: var(--radius-md);
+  background-color: var(--quaternary-system-fill);
+}
+
+.discover-search-entry__text {
+  color: var(--secondary-label);
+  font-size: var(--font-subhead);
+}
+
+.discover-searchbox {
+  flex: none;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  height: var(--tap-target);
+  margin: var(--space-2) var(--page-gutter) 0;
+  padding: 0 var(--space-3);
+  gap: var(--space-2);
+  border-radius: var(--radius-sm);
+  background-color: var(--tertiary-system-fill);
+}
+
+.discover-searchbox--inline {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+.discover-input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background-color: var(--tertiary-system-fill);
+  color: var(--label);
+  font-size: var(--font-subhead);
+  -x-placeholder-color: var(--secondary-label);
+}
+
+.discover-search-top {
+  flex: none;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: var(--space-2) var(--page-gutter) 0;
+  gap: var(--space-2);
+}
+
+.discover-clear {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--tap-target);
+  min-height: var(--tap-target);
+  margin-right: calc(var(--space-3) * -1);
+  flex: none;
+}
+
+.discover-filter-row {
+  flex: none;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: var(--space-2) var(--page-gutter) 0;
+  gap: var(--space-2);
+}
+
+/* ── chips ───────────────────────────────────────────────────────────────── */
+
+.discover-chips {
+  flex: none;
+  width: 100%;
+  height: 40px;
+}
+
+.discover-chips__row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  width: max-content;
+  height: 40px;
+  padding: 0 var(--page-gutter);
+  gap: var(--space-2);
+}
+
+.discover-chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background-color: var(--tertiary-system-fill);
+  flex: none;
+}
+
+.discover-chip__text {
+  color: var(--secondary-label);
+  font-size: var(--font-footnote);
+  font-weight: var(--weight-medium);
+}
+
+.discover-chip--active {
+  background-color: var(--tint-fill);
+}
+
+.discover-chip--active .discover-chip__text {
+  color: var(--accent);
+  font-weight: var(--weight-semibold);
+}
+
+/* ── scroller ────────────────────────────────────────────────────────────── */
+
+.discover-scroll {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.discover-sections {
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--space-1);
+}
+
+.discover-page-body {
+  display: flex;
+  flex-direction: column;
+}
+
+.discover-nav-inset {
+  height: calc(var(--nav-inset, 80px) + var(--safe-bottom));
+}
+
+/* ── section headers ─────────────────────────────────────────────────────── */
+
+.discover-section {
+  display: flex;
+  flex-direction: column;
+}
+
+.discover-section-head {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  min-height: var(--tap-target);
+  padding: var(--space-1) var(--page-gutter) 0;
+}
+
+.discover-section-head--plain {
+  min-height: var(--tap-target);
+  justify-content: space-between;
+}
+
+.discover-section-head__title {
+  color: var(--label);
+  font-size: var(--font-headline);
+  font-weight: var(--weight-bold);
+}
+
+.discover-textbtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap-target);
+  padding: 0 var(--space-2);
+}
+
+.discover-textbtn__text {
+  color: var(--secondary-label);
+  font-size: var(--font-footnote);
+}
+
+/* ── horizontal strips ───────────────────────────────────────────────────── */
+
+.discover-strip {
+  width: 100%;
+  height: 150px;
+  flex: none;
+}
+
+.discover-strip__row {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  width: max-content;
+  padding: 0 var(--page-gutter);
+  gap: var(--space-3);
+}
+
+.discover-cover {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--tertiary-system-fill);
+}
+
+.discover-cover__image {
+  width: 100%;
+  height: 100%;
+}
+
+.discover-cover__empty {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+}
+
+.discover-hcard {
+  width: 96px;
+  flex: none;
+}
+
+.discover-hcard__cover {
+  width: 96px;
+  height: 96px;
+  border-radius: var(--radius-md);
+}
+
+.discover-hcard__title {
+  margin-top: 6px;
+  color: var(--label);
+  font-size: var(--font-footnote);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.discover-hcard__sub {
+  margin-top: var(--space-half);
+  color: var(--secondary-label);
+  font-size: var(--font-caption2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.discover-chartcard {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 162px;
+  padding: 10px 11px;
+  border-radius: 15px;
+  background-color: var(--secondary-system-grouped-background);
+  flex: none;
+  flex-shrink: 0;
+}
+
+.discover-chartcard__head {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.discover-chartcard__cover {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.discover-chartcard__name {
+  flex: 1;
+  min-width: 0;
+  color: var(--label);
+  font-size: var(--font-subhead);
+  font-weight: var(--weight-bold);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.discover-chartcard__lines {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 8px;
+  min-height: 46px;
+}
+
+.discover-chartcard__line {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 5px;
+  min-height: 14px;
+}
+
+.discover-chartcard__line-index {
+  width: 10px;
+  flex: none;
+  color: var(--accent);
+  font-size: var(--font-caption2);
+  font-weight: var(--weight-bold);
+}
+
+.discover-chartcard__line-title {
+  color: var(--label);
+  font-size: var(--font-caption2);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex-shrink: 1;
+  max-width: 60%;
+}
+
+.discover-chartcard__line-artist {
+  flex: 1;
+  min-width: 0;
+  color: var(--secondary-label);
+  font-size: var(--font-caption2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.discover-chartcard__skeleton {
+  width: 100%;
+  height: 9px;
+  border-radius: var(--radius-pill);
+  background-color: var(--tertiary-system-fill);
+}
+
+.discover-release {
+  width: 70px;
+  flex: none;
+}
+
+.discover-release__cover {
+  width: 70px;
+  height: 70px;
+  border-radius: var(--radius-md);
+}
+
+.discover-release__title {
+  margin-top: 5px;
+  color: var(--label);
+  font-size: var(--font-caption1);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.discover-release__artist {
+  margin-top: 1px;
+  color: var(--secondary-label);
+  font-size: var(--font-caption2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── playlist grid ───────────────────────────────────────────────────────── */
+
+.discover-pl-grid {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  padding: var(--space-2) var(--page-gutter) 0;
+  gap: var(--space-3) var(--space-2);
+}
+
+.discover-pl-card {
+  width: calc(33.3333% - 6px);
+  flex: none;
+}
+
+.discover-pl-card__cover {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: var(--radius-md);
+}
+
+.discover-pl-card__name {
+  margin-top: 5px;
+  color: var(--label);
+  font-size: var(--font-footnote);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.discover-pl-card__sub {
+  margin-top: 1px;
+  color: var(--secondary-label);
+  font-size: var(--font-caption2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── boards list (all charts) ────────────────────────────────────────────── */
+
+.discover-board-list {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-2) var(--page-gutter) 0;
+  gap: var(--space-2);
+}
+
+.discover-board {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  min-height: 72px;
+  padding: var(--space-2);
+  gap: var(--space-3);
+  border-radius: var(--radius-grouped);
+  background-color: var(--secondary-system-grouped-background);
+}
+
+.discover-board__cover {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-md);
+}
+
+.discover-board__copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.discover-board__name {
+  color: var(--label);
+  font-size: var(--font-body);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── online collection header ────────────────────────────────────────────── */
+
+.discover-collection {
+  display: flex;
+  flex-direction: column;
+}
+
+.discover-collection__head {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  padding: var(--space-4) var(--page-gutter) 0;
+  gap: var(--space-3);
+}
+
+.discover-collection__cover {
+  width: 100px;
+  height: 100px;
+  border-radius: var(--radius-lg);
+  flex: none;
+}
+
+.discover-collection__copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
+.discover-collection__title {
+  color: var(--label);
+  font-size: var(--font-title2);
+  font-weight: var(--weight-bold);
+  overflow: hidden;
+}
+
+.discover-collection__sub {
+  color: var(--secondary-label);
+  font-size: var(--font-caption1);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.discover-collection__actions {
+  display: flex;
+  flex-direction: row;
+  padding: var(--space-4) var(--page-gutter) var(--space-1);
+}
+
+.discover-list-head {
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: var(--space-3) var(--page-gutter) var(--space-1);
+}
+
+.discover-list-head__title {
+  color: var(--label);
+  font-size: var(--font-headline);
+  font-weight: var(--weight-bold);
+}
+
+.discover-list-head__count {
+  color: var(--secondary-label);
+  font-size: var(--font-caption1);
+}
+
+.discover-search-actions {
+  display: flex;
+  flex-direction: row;
+  padding: var(--space-1) var(--page-gutter) var(--space-2);
+}
+
+/* ── song rows ───────────────────────────────────────────────────────────── */
+
+.discover-songlist {
+  display: flex;
+  flex-direction: column;
+}
+
+.discover-song {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  min-height: 60px;
+  padding: var(--space-1) var(--page-gutter);
+  gap: var(--space-3);
+}
+
+.discover-song__index {
+  width: 20px;
+  flex: none;
+  text-align: center;
+  color: var(--secondary-label);
+  font-size: var(--font-caption1);
+  font-weight: var(--weight-semibold);
+}
+
+.discover-song__cover {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-sm);
+}
+
+.discover-song__copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.discover-song__title {
+  color: var(--label);
+  font-size: var(--font-subhead);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.discover-song__sub {
+  margin-top: var(--space-half);
+  color: var(--secondary-label);
+  font-size: var(--font-caption1);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.discover-song__duration {
+  color: var(--secondary-label);
+  font-size: var(--font-caption1);
+  flex: none;
+}
+
+/* ── source badge ────────────────────────────────────────────────────────── */
+
+.discover-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--radius-xs);
+  background-color: var(--tertiary-system-fill);
+  flex: none;
+}
+
+.discover-badge__text {
+  color: var(--label);
+  font-size: var(--font-2xs);
+  font-weight: var(--weight-semibold);
+}
+
+/* ── actions / buttons ───────────────────────────────────────────────────── */
+
+.discover-action {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  height: var(--tap-target);
+  padding: 0 var(--space-5);
+  gap: var(--space-2);
+  border-radius: var(--radius-pill);
+  flex: none;
+}
+
+.discover-action--primary {
+  background-color: var(--accent);
+}
+
+.discover-action--neutral {
+  background-color: var(--tertiary-system-fill);
+}
+
+.discover-action--disabled {
+  opacity: 0.45;
+}
+
+.discover-action__text {
+  font-size: var(--font-subhead);
+  font-weight: var(--weight-semibold);
+}
+
+.discover-action__text--primary {
+  color: var(--accent-content);
+}
+
+.discover-action__text--neutral {
+  color: var(--label);
+}
+
+.discover-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap-target);
+  margin: var(--space-3) var(--page-gutter) 0;
+  border-radius: var(--radius-md);
+  background-color: var(--tertiary-system-fill);
+}
+
+.discover-more__text {
+  color: var(--accent);
+  font-size: var(--font-subhead);
+  font-weight: var(--weight-medium);
+}
+
+/* ── states ──────────────────────────────────────────────────────────────── */
+
+.discover-loading,
+.discover-empty {
+  padding: var(--space-4) var(--page-gutter);
+}
+
+.discover-loading__text,
+.discover-empty__text {
+  color: var(--secondary-label);
+  font-size: var(--font-footnote);
+}
+
+.discover-error {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: var(--space-2) var(--page-gutter);
+  gap: var(--space-2);
+}
+
+.discover-error__text {
+  flex: 1;
+  color: var(--secondary-label);
+  font-size: var(--font-footnote);
+}
+
+.discover-retry {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap-target);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  background-color: var(--tertiary-system-fill);
+}
+
+.discover-retry__text {
+  color: var(--accent);
+  font-size: var(--font-subhead);
+}
+
+/* ── search landing: history + hot searches ──────────────────────────────── */
+
+.discover-term-chips {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  padding: 0 var(--page-gutter);
+  gap: var(--space-2);
+}
+
+.discover-term-chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background-color: var(--tertiary-system-fill);
+}
+
+.discover-term-chip__text {
+  color: var(--label);
+  font-size: var(--font-footnote);
+}
+
+.discover-hot {
+  display: flex;
+  flex-direction: column;
+  margin: var(--space-2) var(--page-gutter) 0;
+  border-radius: var(--radius-grouped);
+  background-color: var(--secondary-system-grouped-background);
+  overflow: hidden;
+}
+
+.discover-hot__row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  min-height: var(--tap-target);
+  padding: var(--space-1) var(--space-4);
+  gap: var(--space-3);
+}
+
+.discover-hot__rank {
+  width: 18px;
+  flex: none;
+  text-align: center;
+  color: var(--secondary-label);
+  font-size: var(--font-subhead);
+  font-weight: var(--weight-bold);
+}
+
+.discover-hot__rank--1 {
+  color: var(--system-red);
+}
+
+.discover-hot__rank--2 {
+  color: var(--system-orange);
+}
+
+.discover-hot__rank--3 {
+  color: var(--accent);
+}
+
+.discover-hot__term {
+  flex: 1;
+  min-width: 0;
+  color: var(--label);
+  font-size: var(--font-subhead);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.discover-hot__tag {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--radius-xs);
+  background-color: var(--tertiary-system-fill);
+  flex: none;
+}
+
+.discover-hot__tag-text {
+  color: var(--secondary-label);
+  font-size: var(--font-2xs);
+  font-weight: var(--weight-semibold);
+}
+
+.discover-source-hint {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: var(--space-4) var(--page-gutter) 0;
+  gap: var(--space-2);
+}
+
+.discover-source-hint__text {
+  color: var(--secondary-label);
+  font-size: var(--font-caption1);
+}
+
+/* ── wide layout (tablet / desktop) ──────────────────────────────────────── */
+
+.discover-page--wide .discover-strip {
+  height: 176px;
+}
+
+.discover-page--wide .discover-hcard {
+  width: 120px;
+}
+
+.discover-page--wide .discover-hcard__cover {
+  width: 120px;
+  height: 120px;
+}
+
+.discover-page--wide .discover-release {
+  width: 88px;
+}
+
+.discover-page--wide .discover-release__cover {
+  width: 88px;
+  height: 88px;
+}
+
+.discover-page--wide .discover-pl-card {
+  width: calc(16.6667% - 7px);
+}
+
+.discover-page--wide .discover-chartcard {
+  width: 196px;
+}
+
+/* ── v7 alignment overrides ─────────────────────────────────────────────── */
+
+.discover-cover {
+  overflow: hidden;
+}
+
+.discover-cover__count {
+  position: absolute;
+  left: 7px;
+  right: 7px;
+  bottom: 6px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.discover-cover__count-text {
+  color: var(--accent-content);
+  font-size: var(--font-2xs);
+  font-weight: var(--weight-semibold);
+}
+
+.discover-clines {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 8px;
+  min-height: 44px;
+}
+
+.discover-cline {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 5px;
+  min-height: 13px;
+}
+
+.discover-cline__index {
+  width: 9px;
+  flex: none;
+  color: var(--accent);
+  font-size: var(--font-2xs);
+  font-weight: var(--weight-bold);
+}
+
+.discover-cline__title {
+  max-width: 60%;
+  flex-shrink: 1;
+  color: var(--label);
+  font-size: var(--font-2xs);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.discover-cline__artist {
+  flex: 1;
+  min-width: 0;
+  color: var(--secondary-label);
+  font-size: var(--font-2xs);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.discover-cline__skeleton {
+  width: 100%;
+  height: 9px;
+  border-radius: var(--radius-pill);
+  background-color: var(--tertiary-system-fill);
+}
+
+.discover-hcard__cover {
+  position: relative;
+}
+
+/* All charts rows */
+.discover-chartrows {
+  display: flex;
+  flex-direction: column;
+  padding: 10px var(--page-gutter) 0;
+  gap: 10px;
+}
+
+.discover-chartrow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 10px;
+  gap: 12px;
+  border-radius: var(--radius-grouped);
+  background-color: var(--secondary-system-grouped-background);
+}
+
+.discover-chartrow__cover {
+  width: 78px;
+  height: 78px;
+  border-radius: var(--radius-md);
+  flex: none;
+}
+
+.discover-chartrow__copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.discover-chartrow__name {
+  color: var(--label);
+  font-size: var(--font-subhead);
+  font-weight: var(--weight-bold);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.discover-chartrow__lines {
+  margin-top: 5px;
+  min-height: 0;
+}
+
+/* Detail hero / actions / rows */
+.discover-collection__head {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  padding: 10px var(--page-gutter) 0;
+  gap: 14px;
+}
+
+.discover-collection__cover {
+  width: 100px;
+  height: 100px;
+  border-radius: 18px;
+  flex: none;
+}
+
+.discover-collection__copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding-bottom: 2px;
+}
+
+.discover-collection__title {
+  color: var(--label);
+  font-size: 24px;
+  font-weight: var(--weight-bold);
+  overflow: hidden;
+}
+
+.discover-collection__sub {
+  color: var(--secondary-label);
+  font-size: var(--font-caption1);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.discover-collection__actions {
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+  padding: 12px var(--page-gutter) 2px;
+}
+
+.discover-action {
+  flex: 1;
+  height: 42px;
+  min-height: 42px;
+  padding: 0 var(--space-3);
+  gap: 6px;
+  border-radius: var(--radius-pill);
+}
+
+.discover-action--primary {
+  background-color: var(--accent);
+}
+
+.discover-action--soft {
+  background-color: var(--tint-fill);
+}
+
+.discover-action--neutral {
+  background-color: var(--tertiary-system-fill);
+}
+
+.discover-action__text {
+  font-size: 14.5px;
+  font-weight: var(--weight-semibold);
+}
+
+.discover-action__text--primary {
+  color: var(--accent-content);
+}
+
+.discover-action__text--soft {
+  color: var(--accent);
+}
+
+.discover-action__text--neutral {
+  color: var(--label);
+}
+
+.discover-list-head {
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 12px 18px 2px;
+}
+
+.discover-list-head__title {
+  color: var(--label);
+  font-size: 14px;
+  font-weight: var(--weight-bold);
+}
+
+.discover-list-head__count {
+  color: var(--secondary-label);
+  font-size: var(--font-caption1);
+}
+
+.discover-songlist {
+  display: flex;
+  flex-direction: column;
+  padding: 2px var(--page-gutter) 0;
+}
+
+.discover-song {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  min-height: 56px;
+  padding: var(--space-1) 2px;
+  gap: 10px;
+}
+
+.discover-song__index {
+  width: 20px;
+  flex: none;
+  text-align: center;
+  color: var(--secondary-label);
+  font-size: var(--font-footnote);
+  font-weight: var(--weight-semibold);
+}
+
+.discover-song__index--top {
+  color: var(--accent);
+}
+
+.discover-song__cover {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  flex: none;
+}
+
+.discover-song__title {
+  color: var(--label);
+  font-size: var(--font-subhead);
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.discover-song__sub {
+  margin-top: var(--space-half);
+  color: var(--secondary-label);
+  font-size: var(--font-caption1);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.discover-song__duration {
+  color: var(--secondary-label);
+  font-size: var(--font-caption1);
+  flex: none;
+}
+
+.discover-song__more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 30px;
+  flex: none;
+}
+
+.discover-castbtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-pill);
+  background-color: var(--tint-fill);
+  flex: none;
+}
+
+.discover-badge {
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--radius-xs);
+  background-color: var(--tertiary-system-fill);
+}
+
+.discover-badge--tx { background-color: var(--tertiary-system-fill); }
+.discover-badge--tx .discover-badge__text { color: var(--system-green); }
+.discover-badge--wy .discover-badge__text { color: var(--system-red); }
+.discover-badge--kg .discover-badge__text { color: var(--accent); }
+.discover-badge--kw .discover-badge__text { color: var(--system-orange); }
+.discover-badge--mg .discover-badge__text { color: var(--system-purple); }
+.discover-badge__text {
+  font-size: var(--font-2xs);
+  font-weight: var(--weight-semibold);
+}
+
+/* Search landing */
+.discover-history-head {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 4px 18px 0;
+  gap: 8px;
+}
+
+.discover-history-head__label {
+  flex: 1;
+  color: var(--secondary-label);
+  font-size: 12.5px;
+  font-weight: var(--weight-medium);
+}
+
+.discover-history-head__clear {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+}
+
+.discover-history-head__clear-text {
+  color: var(--secondary-label);
+  font-size: var(--font-caption1);
+}
+
+.discover-term-chips {
+  padding: 6px 18px 0;
+  gap: 8px;
+}
+
+.discover-term-chip {
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  background-color: var(--tertiary-system-fill);
+}
+
+.discover-term-chip__text {
+  color: var(--label);
+  font-size: var(--font-caption1);
+  font-weight: var(--weight-medium);
+}
+
+.discover-hot {
+  margin: 6px var(--page-gutter) 0;
+  border-radius: var(--radius-grouped);
+  background-color: var(--secondary-system-grouped-background);
+  overflow: hidden;
+}
+
+.discover-hot__row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  height: 43px;
+  min-height: 43px;
+  padding: 0 14px;
+  gap: 10px;
+}
+
+.discover-hot__row + .discover-hot__row {
+  border-top: 1px solid var(--separator);
+}
+
+.discover-hot__rank {
+  width: 22px;
+  flex: none;
+  text-align: center;
+  color: var(--secondary-label);
+  font-size: 14px;
+  font-weight: var(--weight-bold);
+  line-height: 20px;
+}
+
+.discover-hot__term {
+  flex: 1;
+  min-width: 0;
+  color: var(--label);
+  font-size: 14.5px;
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.discover-hot__tag {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 5px;
+  background-color: var(--tertiary-system-fill);
+  flex: none;
+}
+
+.discover-hot__tag-text {
+  color: var(--label);
+  font-size: 10px;
+  font-weight: var(--weight-bold);
+}
+
+.discover-hot__tag--hot .discover-hot__tag-text {
+  color: var(--system-red);
+}
+
+.discover-hot__tag--new .discover-hot__tag-text {
+  color: var(--accent);
+}
+
+.discover-search-entry {
+  height: 38px;
+  padding: 0 11px;
+  gap: 7px;
+  border-radius: var(--radius-md);
+  background-color: var(--quaternary-system-fill);
+}
+
+.discover-search-entry__text {
+  color: var(--secondary-label);
+  font-size: var(--font-footnote);
+}
+
+.discover-search-entry-wrap {
+  padding: 4px var(--page-gutter) 0;
+}
+
+.discover-filter-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 8px var(--page-gutter) 0;
+  gap: 8px;
+}
+
+.discover-chip {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  background-color: var(--quaternary-system-fill);
+}
+
+.discover-chip__text {
+  color: var(--secondary-label);
+  font-size: 12.5px;
+  font-weight: var(--weight-medium);
+}
+
+.discover-chip--active {
+  background-color: var(--tint-fill);
+}
+
+.discover-chip--active .discover-chip__text {
+  color: var(--accent);
+  font-weight: var(--weight-semibold);
+}
+
+.discover-clear {
+  min-width: 22px;
+  min-height: 22px;
+  width: 18px;
+  height: 18px;
+  margin-right: 0;
+  border-radius: var(--radius-pill);
+  background-color: var(--tertiary-system-fill);
+  flex: none;
+}
+
+.discover-searchbox {
+  height: 38px;
+  min-height: 38px;
+  margin: 8px var(--page-gutter) 0;
+  padding: 0 11px;
+  gap: 7px;
+  border-radius: var(--radius-md);
+  background-color: var(--quaternary-system-fill);
+}
+
+.discover-searchbox--inline {
+  height: 38px;
+  min-height: 38px;
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+.discover-input {
+  height: 36px;
+  background-color: transparent;
+  font-size: var(--font-footnote);
+}
+
+.discover-search-top {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  height: 50px;
+  padding: 2px var(--page-gutter) 0;
+  gap: 8px;
+}
+
+.discover-section-head {
+  padding: 8px 18px 2px;
+}
+
+.discover-section-head__title {
+  font-size: var(--font-headline);
+  font-weight: var(--weight-bold);
+  letter-spacing: -0.15px;
+}
+
+.discover-pl-card__cover {
+  position: relative;
+}
+
+.discover-pl-card__name {
+  margin-top: 5px;
+  font-size: 12.5px;
+}
+
+.discover-pl-card__sub {
+  margin-top: 1px;
+  color: var(--secondary-label);
+  font-size: var(--font-2xs);
+}
+
+.discover-release__title {
+  margin-top: 5px;
+  font-size: var(--font-caption1);
+}
+
+.discover-release__artist {
+  margin-top: 1px;
+  font-size: var(--font-2xs);
+}
+
+.discover-page--wide .discover-chartrow__cover {
+  width: 88px;
+  height: 88px;
+}
+
+/* ── Desktop / wide adaptation (>= 600px): same v7 cards, responsive grid ── */
+
+.discover-page--wide .discover-topbar {
+  width: 100%;
+  max-width: 1440px;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 14px 28px 4px;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.discover-page--wide .discover-topbar__title {
+  font-size: 32px;
+}
+
+.discover-page--wide .discover-topbar__heading {
+  font-size: 19px;
+}
+
+.discover-page--wide .discover-tabs__row {
+  padding: 0 28px;
+  gap: 28px;
+  height: 44px;
+}
+
+.discover-page--wide .discover-tab {
+  min-height: 44px;
+}
+
+.discover-page--wide .discover-tab__text {
+  font-size: 15px;
+}
+
+.discover-page--wide .discover-tab--active .discover-tab__text {
+  font-size: 16px;
+}
+
+.discover-page--wide .discover-search-entry-wrap {
+  width: 100%;
+  max-width: 1440px;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 8px 28px 0;
+}
+
+.discover-page--wide .discover-search-entry {
+  max-width: 640px;
+  height: 42px;
+  border-radius: var(--radius-md);
+}
+
+.discover-page--wide .discover-search-entry__text {
+  font-size: var(--font-subhead);
+}
+
+.discover-page--wide .discover-sections {
+  width: 100%;
+  max-width: 1440px;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 4px 28px 28px;
+}
+
+.discover-page--wide .discover-section-head {
+  padding: 16px 0 10px;
+}
+
+.discover-page--wide .discover-section-head__title {
+  font-size: 19px;
+}
+
+.discover-page--wide .discover-strip {
+  height: auto;
+}
+
+.discover-page--wide .discover-strip__row--grid {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  width: 100%;
+  padding: 0;
+  gap: 16px 16px;
+}
+
+.discover-page--wide .discover-strip__row--grid .discover-hcard {
+  width: 104px;
+}
+
+.discover-page--wide .discover-strip__row--grid .discover-hcard__cover {
+  width: 104px;
+  height: 104px;
+  border-radius: 14px;
+}
+
+.discover-page--wide .discover-strip__row--grid .discover-chartcard {
+  width: calc(33.333% - 11px);
+  padding: 12px 14px;
+  border-radius: 16px;
+}
+
+.discover-page--wide .discover-strip__row--grid .discover-chartcard__cover {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+}
+
+.discover-page--wide .discover-strip__row--grid .discover-chartcard__name {
+  font-size: 15px;
+}
+
+.discover-page--wide .discover-strip__row--grid .discover-cline__index,
+.discover-page--wide .discover-strip__row--grid .discover-cline__title,
+.discover-page--wide .discover-strip__row--grid .discover-cline__artist {
+  font-size: var(--font-caption1);
+}
+
+.discover-page--wide .discover-strip__row--grid .discover-cline {
+  min-height: 16px;
+}
+
+.discover-page--wide .discover-strip__row--grid .discover-release {
+  width: 96px;
+}
+
+.discover-page--wide .discover-strip__row--grid .discover-release__cover {
+  width: 96px;
+  height: 96px;
+  border-radius: 14px;
+}
+
+.discover-page--wide .discover-strip__row--grid .discover-release__title {
+  font-size: var(--font-caption1);
+}
+
+/* All charts: two-column card rows */
+.discover-page--wide .discover-chartrows {
+  width: 100%;
+  max-width: 1440px;
+  margin-left: auto;
+  margin-right: auto;
+  flex-direction: row;
+  flex-wrap: wrap;
+  padding: 16px 28px 0;
+  gap: 14px 16px;
+}
+
+.discover-page--wide .discover-chartrow {
+  width: calc(50% - 8px);
+  padding: 12px;
+  border-radius: 18px;
+}
+
+.discover-page--wide .discover-chartrow__cover {
+  width: 88px;
+  height: 88px;
+  border-radius: 14px;
+}
+
+.discover-page--wide .discover-chartrow__name {
+  font-size: var(--font-callout);
+}
+
+/* All playlists / cards grid */
+.discover-page--wide .discover-searchbox {
+  width: calc(100% - 56px);
+  max-width: 480px;
+  margin: 12px 28px 0;
+}
+
+.discover-page--wide .discover-chips {
+  margin-top: 6px;
+}
+
+.discover-page--wide .discover-chips__row {
+  padding: 0 28px;
+  gap: 10px;
+}
+
+.discover-page--wide .discover-pl-grid {
+  width: 100%;
+  max-width: 1440px;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 18px 28px 0;
+  gap: 20px 16px;
+}
+
+.discover-page--wide .discover-pl-card {
+  width: calc(16.6667% - 14px);
+}
+
+.discover-page--wide .discover-pl-card__cover {
+  aspect-ratio: 1;
+  border-radius: 16px;
+}
+
+.discover-page--wide .discover-pl-card__name {
+  margin-top: 8px;
+  font-size: var(--font-footnote);
+}
+
+.discover-page--wide .discover-pl-card__sub {
+  font-size: var(--font-caption2);
+}
+
+.discover-page--wide .discover-more {
+  max-width: 480px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Detail: hero + two-column song cards */
+.discover-page--wide .discover-collection {
+  width: 100%;
+  max-width: 1180px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.discover-page--wide .discover-collection__head {
+  padding: 20px 28px 0;
+  gap: 20px;
+}
+
+.discover-page--wide .discover-collection__cover {
+  width: 132px;
+  height: 132px;
+  border-radius: 22px;
+}
+
+.discover-page--wide .discover-collection__title {
+  font-size: 32px;
+}
+
+.discover-page--wide .discover-collection__actions {
+  padding: 16px 28px 4px;
+  max-width: 600px;
+}
+
+.discover-page--wide .discover-list-head {
+  padding: 18px 28px 8px;
+}
+
+.discover-page--wide .discover-songlist {
+  flex-direction: row;
+  flex-wrap: wrap;
+  padding: 0 28px;
+  gap: 8px 16px;
+}
+
+.discover-page--wide .discover-song {
+  width: calc(50% - 8px);
+  min-height: 60px;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  background-color: var(--secondary-system-grouped-background);
+}
+
+/* Search desktop: centered column */
+.discover-page--wide .discover-search-top {
+  width: 100%;
+  max-width: 1180px;
+  margin-left: auto;
+  margin-right: auto;
+  height: 60px;
+  padding: 10px 28px 0;
+}
+
+.discover-page--wide .discover-searchbox--inline {
+  max-width: 680px;
+  height: 42px;
+}
+
+.discover-page--wide .discover-filter-row {
+  width: 100%;
+  max-width: 1180px;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 10px 28px 0;
+}
+
+.discover-page--wide .discover-page--search .discover-page-body,
+.discover-page--wide.discover-page--search .discover-page-body {
+  width: 100%;
+  max-width: 1180px;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 0 28px;
+}
+
+.discover-page--wide .discover-page--search .discover-list-head,
+.discover-page--wide .discover-page--search .discover-songlist,
+.discover-page--wide.discover-page--search .discover-list-head,
+.discover-page--wide.discover-page--search .discover-songlist {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.discover-page--wide .discover-search-top .discover-back {
+  width: 42px;
+  height: 42px;
+}
+
+.discover-page--wide .discover-hot,
+.discover-page--wide .discover-history-head,
+.discover-page--wide .discover-term-chips {
+  max-width: 760px;
+}
+
+.discover-page--wide .discover-history-head,
+.discover-page--wide .discover-term-chips {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.discover-page--wide .discover-hot {
+  margin-left: 0;
+}
+
+
+/* Desktop bottom sheets stay compact instead of spanning the whole browser */
+.cast-sheet .drawer__panel {
+  max-width: 480px;
+  left: 0;
+  right: 0;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* ── v7 card size / typography upgrade (larger, easier to read) ── */
+
+/* Home · mobile baseline */
+.discover-section-head {
+  padding: 10px 18px 6px;
+}
+
+.discover-section-head__title {
+  font-size: 18px;
+}
+
+.discover-strip {
+  height: 162px;
+}
+
+.discover-strip--charts {
+  height: 136px;
+}
+
+.discover-strip--songs {
+  height: 132px;
+}
+
+.discover-strip__row {
+  gap: 12px;
+}
+
+.discover-hcard {
+  width: 112px;
+}
+
+.discover-hcard__cover {
+  width: 112px;
+  height: 112px;
+  border-radius: 15px;
+}
+
+.discover-cover__count {
+  left: 8px;
+  right: 8px;
+  bottom: 7px;
+}
+
+.discover-cover__count-text {
+  font-size: 11px;
+}
+
+.discover-hcard__title {
+  margin-top: 7px;
+  font-size: 13.5px;
+  line-height: 18px;
+}
+
+.discover-hcard__sub {
+  margin-top: var(--space-half);
+  font-size: 11.5px;
+  line-height: 15px;
+}
+
+.discover-chartcard {
+  width: 196px;
+  padding: 12px 13px;
+  border-radius: 17px;
+}
+
+.discover-chartcard__head {
+  gap: 9px;
+}
+
+.discover-chartcard__cover {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+}
+
+.discover-chartcard__name {
+  font-size: 15.5px;
+}
+
+.discover-clines {
+  margin-top: 8px;
+  gap: 6px;
+  min-height: 46px;
+}
+
+.discover-cline {
+  gap: 6px;
+  min-height: 15px;
+}
+
+.discover-cline__index {
+  width: 11px;
+  font-size: 12.5px;
+}
+
+.discover-cline__title,
+.discover-cline__artist {
+  font-size: 12.5px;
+}
+
+.discover-release {
+  width: 82px;
+}
+
+.discover-release__cover {
+  width: 82px;
+  height: 82px;
+  border-radius: 13px;
+}
+
+.discover-release__title {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 17px;
+}
+
+.discover-release__artist {
+  margin-top: var(--space-half);
+  font-size: 11.5px;
+  line-height: 15px;
+}
+
+/* All charts list rows */
+.discover-chartrows {
+  padding: 12px var(--page-gutter) 0;
+  gap: 12px;
+}
+
+.discover-chartrow {
+  padding: 12px;
+  gap: 14px;
+  border-radius: 17px;
+}
+
+.discover-chartrow__cover {
+  width: 88px;
+  height: 88px;
+  border-radius: 14px;
+}
+
+.discover-chartrow__name {
+  font-size: 16.5px;
+}
+
+.discover-chartrow__lines {
+  margin-top: 7px;
+  gap: 6px;
+}
+
+.discover-chartrow__lines .discover-cline {
+  min-height: 16px;
+}
+
+.discover-chartrow__lines .discover-cline__index,
+.discover-chartrow__lines .discover-cline__title,
+.discover-chartrow__lines .discover-cline__artist {
+  font-size: 13px;
+}
+
+/* Playlist grid cards */
+.discover-pl-card__name {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.discover-pl-card__sub {
+  margin-top: var(--space-half);
+  font-size: 11.5px;
+  line-height: 15px;
+}
+
+.discover-pl-card__cover {
+  border-radius: 14px;
+}
+
+/* Home · desktop / wide (overrides the baseline above) */
+.discover-page--wide .discover-section-head {
+  padding: 18px 0 10px;
+}
+
+.discover-page--wide .discover-section-head__title {
+  font-size: 21px;
+}
+
+.discover-page--wide .discover-strip {
+  height: auto;
+}
+
+.discover-page--wide .discover-strip__row--grid {
+  gap: 18px 16px;
+}
+
+.discover-page--wide .discover-strip__row--grid .discover-hcard {
+  width: 132px;
+}
+
+.discover-page--wide .discover-strip__row--grid .discover-hcard__cover {
+  width: 132px;
+  height: 132px;
+  border-radius: 17px;
+}
+
+.discover-page--wide .discover-strip__row--grid .discover-hcard__title {
+  font-size: 14px;
+  line-height: 19px;
+}
+
+.discover-page--wide .discover-strip__row--grid .discover-hcard__sub {
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.discover-page--wide .discover-strip__row--grid .discover-chartcard {
+  width: calc(33.333% - 11px);
+  padding: 14px 16px;
+  border-radius: 18px;
+}
+
+.discover-page--wide .discover-strip__row--grid .discover-chartcard__cover {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+}
+
+.discover-page--wide .discover-strip__row--grid .discover-chartcard__name {
+  font-size: 16.5px;
+}
+
+.discover-page--wide .discover-strip__row--grid .discover-clines {
+  margin-top: 9px;
+  gap: 7px;
+  min-height: 52px;
+}
+
+.discover-page--wide .discover-strip__row--grid .discover-cline {
+  min-height: 17px;
+}
+
+.discover-page--wide .discover-strip__row--grid .discover-cline__index,
+.discover-page--wide .discover-strip__row--grid .discover-cline__title,
+.discover-page--wide .discover-strip__row--grid .discover-cline__artist {
+  font-size: 13.5px;
+}
+
+.discover-page--wide .discover-strip__row--grid .discover-release {
+  width: 112px;
+}
+
+.discover-page--wide .discover-strip__row--grid .discover-release__cover {
+  width: 112px;
+  height: 112px;
+  border-radius: 16px;
+}
+
+.discover-page--wide .discover-strip__row--grid .discover-release__title {
+  font-size: 14px;
+  line-height: 19px;
+}
+
+.discover-page--wide .discover-strip__row--grid .discover-release__artist {
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.discover-page--wide .discover-chartrow {
+  padding: 14px;
+  gap: 16px;
+  border-radius: 18px;
+}
+
+.discover-page--wide .discover-chartrow__cover {
+  width: 100px;
+  height: 100px;
+  border-radius: 16px;
+}
+
+.discover-page--wide .discover-chartrow__name {
+  font-size: 18px;
+}
+
+.discover-page--wide .discover-chartrow__lines .discover-cline__index,
+.discover-page--wide .discover-chartrow__lines .discover-cline__title,
+.discover-page--wide .discover-chartrow__lines .discover-cline__artist {
+  font-size: 14px;
+}
+
+.discover-page--wide .discover-pl-card__name {
+  font-size: 14px;
+}
+
+.discover-page--wide .discover-pl-card__sub {
+  font-size: 12px;
+}
+
+/* ── 歌单卡片：名称完整换行、移除副标题、移动端双行 ── */
+.discover-hcard__title {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  line-height: 18px;
+  word-break: break-word;
+}
+
+.discover-pl-card__name {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  line-height: 18px;
+  word-break: break-word;
+}
+
+.discover-hcard__sub,
+.discover-pl-card__sub {
+  display: none;
+}
+
+.discover-strip--two-row {
+  height: auto;
+}
+
+.discover-playlist-rows {
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  padding: 0 16px;
+  gap: 14px;
+}
+
+.discover-playlist-rows .discover-strip__row {
+  display: flex;
+  flex-direction: row;
+  width: max-content;
+  padding: 0;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.discover-playlist-rows .discover-hcard {
+  width: 112px;
+}
+
+/* ── 排行榜卡片每卡不同背景色 ── */
+.discover-chartcard--tone1,
+.discover-chartrow--tone1 {
+  background-color: var(--card-tint-blue);
+}
+
+.discover-chartcard--tone2,
+.discover-chartrow--tone2 {
+  background-color: var(--card-tint-green);
+}
+
+.discover-chartcard--tone3,
+.discover-chartrow--tone3 {
+  background-color: var(--card-tint-orange);
+}
+
+.discover-chartcard--tone4,
+.discover-chartrow--tone4 {
+  background-color: var(--card-tint-purple);
+}
+
+.discover-chartcard--tone5,
+.discover-chartrow--tone5 {
+  background-color: var(--card-tint-pink);
+}
+
+.discover-chartcard--tone6,
+.discover-chartrow--tone6 {
+  background-color: var(--card-tint-teal);
+}
+
+
+/* v7 desktop fixes: 8 releases fill one row evenly; hot playlists 12 = 6×2 */
+.discover-page--wide .discover-strip__row--grid.discover-strip--songs .discover-release,
+.discover-page--wide .discover-strip--songs .discover-release {
+  width: calc(12.5% - 14px);
+}
+.discover-page--wide .discover-strip__row--grid .discover-release__cover,
+.discover-page--wide .discover-strip--songs .discover-release__cover {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+
+
+/* ── v9 acrylic floating search entry ───────────────────────────────── */
+.discover-search-entry,
+.discover-searchbox {
+  height: 44px;
+  border-radius: var(--radius-dock);
+  background-color: var(--acrylic-fill);
+  border: 1px solid var(--acrylic-border);
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+}
+.discover-search-entry-wrap {
+  padding-top: var(--space-2);
+  padding-bottom: var(--space-2);
+}
+.discover-searchbox--inline {
+  height: 42px;
+}
+
+/* ── v10 mobile device chip, search spacing & horizontal scroll ───────── */
+.theme-root {
+  overflow-x: hidden;
+  overscroll-behavior-x: none;
+}
+
+.discover-search-entry-wrap {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+/* Horizontal scrollers keep native axis routing (no touch-action lock): a
+   vertical drag that starts on a strip can still scroll the page, and the
+   browser chooses the axis from the first movement. Only horizontal overscroll
+   is contained so a strip at its edge does not drag the page/browser back. */
+.discover-tabs,
+.discover-strip,
+.discover-chips {
+  max-width: 100%;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.discover-tabs::-webkit-scrollbar,
+.discover-strip::-webkit-scrollbar,
+.discover-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.shell__body {
+  overflow-x: hidden;
+  overscroll-behavior-x: none;
+}
+
+
+/* ── v12 compact mobile header + glass search capsule ─────────────────── */
+/*
+ * Top bar: zero top padding + 44px tab row (full tap targets). The device chip
+ * keeps a 44px hit box around a compact named pill, so the current target
+ * (本机 / 客厅音箱 / 卧室音箱 / group) stays readable while all five source tabs
+ * fit on phone widths; wide keeps a slightly larger named pill.
+ */
+.discover-page--home:not(.discover-page--wide) .discover-topbar {
+  /* Keep the left padding (ShellLayout reserves the hamburger slot); tighten
+     the right side and vertical rhythm. */
+  padding-top: 0;
+  padding-right: var(--space-1);
+  padding-bottom: 0;
+  gap: var(--space-1);
+}
+
+.discover-page--home:not(.discover-page--wide) .discover-topbar .discover-tabs {
+  height: 44px;
+}
+
+.discover-page--home:not(.discover-page--wide) .discover-tabs__row {
+  height: 44px;
+  padding: 0;
+  gap: var(--space-1);
+}
+
+.discover-page--home:not(.discover-page--wide) .discover-tab {
+  min-height: 44px;
+}
+
+/* Device switch: 44px hit area, 32px visual named pill. */
+.discover-castchip {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  height: 44px;
+  max-width: 100%;
+  padding: 0;
+  background-color: transparent;
+  border: 0;
+  flex-shrink: 0;
+}
+
+.discover-castchip__pill {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-half);
+  height: 32px;
+  max-width: 100%;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-pill);
+  background-color: var(--quaternary-system-fill);
+  border: 1px solid var(--separator);
+}
+
+.discover-castchip__icon {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  background-color: transparent;
+  border-radius: var(--radius-pill);
+}
+
+.discover-castchip__name {
+  max-width: 64px;
+  color: var(--label);
+  font-size: var(--font-caption2);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.discover-castchip__dot {
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background-color: var(--system-green);
+  flex-shrink: 0;
+}
+
+.discover-page--wide .discover-castchip__pill {
+  height: 34px;
+  gap: var(--space-1);
+  padding: 0 10px 0 6px;
+}
+
+.discover-page--wide .discover-castchip__icon {
+  width: 18px;
+  height: 18px;
+}
+
+.discover-page--wide .discover-castchip__name {
+  max-width: 140px;
+  font-size: var(--font-caption1);
+}
+
+/*
+ * Search entry sits in the header flow as a floating capsule with the same
+ * material stack as the mini-player (BackdropBlur → ui-capsule-material →
+ * acrylic surface). Keeping it out of the scroller means content never slides
+ * under a live blur layer, so vertical scrolling stays smooth.
+ */
+.discover-search-entry-wrap {
+  flex: none;
+  padding: var(--space-1) var(--space-3) 0;
+}
+
+.discover-search-capsule {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  position: relative;
+  z-index: 0;
+  height: 44px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  background-color: transparent;
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+
+.discover-searchbox--glass {
+  flex: 1;
+  min-width: 0;
+}
+
+.discover-search-surface {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 0;
+  border-radius: var(--radius-pill);
+  background-color: var(--acrylic-fill-soft);
+  box-shadow: inset 0 0 0 1px var(--acrylic-border), inset 0 1px 0 var(--material-highlight);
+  pointer-events: none;
+}
+
+.discover-search-capsule__content,
+.discover-search-entry__content,
+.discover-searchbox__content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  gap: var(--space-2);
+}
+
+
+/* ── v14 floating search overlay, bigger source tabs, card play buttons ── */
+.discover-page {
+  position: relative;
+}
+
+/* Search capsule floats over the scroller again; only horizontal scrollers stay
+   free of touch-action locks so vertical gestures route natively. */
+.discover-search-entry-wrap--floating {
+  position: absolute;
+  top: 44px;
+  left: 0;
+  right: 0;
+  z-index: 6;
+  padding: 4px var(--space-3) 0;
+}
+
+.discover-search-spacer {
+  width: 100%;
+  height: 54px;
+  flex: none;
+}
+
+/* Slightly roomier source tabs + one step larger label. */
+.discover-page--home:not(.discover-page--wide) .discover-tabs__row {
+  gap: var(--space-2);
+}
+
+.discover-tab__text {
+  font-size: var(--font-callout);
+}
+
+.discover-tab--active .discover-tab__text {
+  font-size: var(--font-headline);
+}
+
+/* Card play buttons: 44px hit area, 36px painted accent disc. */
+.discover-playbtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap-target);
+  height: var(--tap-target);
+  border-radius: var(--radius-pill);
+  flex: none;
+}
+
+.discover-playbtn__disc {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-pill);
+  background-color: var(--accent);
+  box-shadow: var(--shadow-sm);
+}
+
+.discover-card-play {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  z-index: 2;
+}
+
+/* Play count stays left-aligned so the card play button can own the corner. */
+.discover-cover__count {
+  right: auto;
+  justify-content: flex-start;
+  gap: var(--space-1);
+  max-width: calc(100% - 50px);
+}
+
+.discover-cover__count-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Kids channel cards mirror the hot-playlist card geometry. */
+.discover-kidscard {
+  width: 112px;
+  flex: none;
+}
+
+.discover-kidscard__cover {
+  width: 112px;
+  height: 112px;
+  border-radius: 15px;
+}
+
+.discover-kidscard__title {
+  margin-top: 7px;
+  color: var(--label);
+  font-size: 13.5px;
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.discover-kidscard__sub {
+  margin-top: var(--space-half);
+  color: var(--secondary-label);
+  font-size: 11.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.discover-page--wide .discover-kidscard {
+  width: 132px;
+}
+
+.discover-page--wide .discover-kidscard__cover {
+  width: 132px;
+  height: 132px;
+  border-radius: 17px;
+}
+
+/* Keep the 5-char chart titles intact beside the larger play button. */
+.discover-chartcard__head {
+  gap: var(--space-1);
+}
+
+
+/* ── v15 minimalist card play triangle + hot-search cards ─────────────── */
+.discover-playbtn {
+  background-color: transparent;
+  border: 0;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.7));
+}
+
+.discover-playbtn__glyph {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.discover-card-play {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+}
+
+/* Card corners keep the triangle clear of text. */
+.discover-chartcard {
+  position: relative;
+}
+
+.discover-chartcard__lines {
+  padding-right: var(--space-10);
+}
+
+.discover-chartrow {
+  position: relative;
+}
+
+.discover-chartrow__copy {
+  padding-right: var(--space-6);
+}
+
+/* Search results page: leave a little right breathing room beside the back arrow. */
+.discover-page--search:not(.discover-page--wide) .discover-search-top {
+  padding-right: var(--space-6);
+}
+
+/* Hot search: two-column rounded cards instead of a table list. */
+.discover-hot-grid {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  padding: var(--space-2) var(--page-gutter) 0;
+  gap: var(--space-2);
+}
+
+.discover-hot-card {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex: 1 0 calc(50% - 4px);
+  max-width: calc(50% - 4px);
+  min-height: 56px;
+  padding: 8px 10px;
+  gap: 8px;
+  border-radius: var(--radius-grouped);
+  background-color: var(--secondary-system-grouped-background);
+}
+
+.discover-hot-card__rank {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border-radius: var(--radius-pill);
+  background-color: var(--quaternary-system-fill);
+}
+
+.discover-hot-card__rank-text {
+  color: var(--secondary-label);
+  font-size: var(--font-caption2);
+  font-weight: var(--weight-bold);
+}
+
+.discover-hot-card--top1 .discover-hot-card__rank {
+  background-color: var(--system-red);
+}
+
+.discover-hot-card--top2 .discover-hot-card__rank {
+  background-color: var(--system-orange);
+}
+
+.discover-hot-card--top3 .discover-hot-card__rank {
+  background-color: var(--accent);
+}
+
+.discover-hot-card--top1 .discover-hot-card__rank-text,
+.discover-hot-card--top2 .discover-hot-card__rank-text,
+.discover-hot-card--top3 .discover-hot-card__rank-text {
+  color: var(--accent-content);
+}
+
+.discover-hot-card__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  gap: 2px;
+}
+
+.discover-hot-card__term {
+  color: var(--label);
+  font-size: var(--font-footnote);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.discover-hot-card__tag {
+  align-self: flex-start;
+}
+
+.discover-hot-card__tag-text {
+  color: var(--secondary-label);
+  font-size: var(--font-2xs);
+  font-weight: var(--weight-semibold);
+}
+
+.discover-hot-card__tag--hot .discover-hot-card__tag-text {
+  color: var(--system-red);
+}
+
+.discover-hot-card__tag--new .discover-hot-card__tag-text {
+  color: var(--accent);
+}
+
+.discover-page--home .discover-chartcard {
+  padding-bottom: var(--space-4);
+}
+
+
+/* ── v16 refined frosted play control + chart cards top-right ─────────── */
+.discover-playbtn {
+  filter: none;
+}
+
+.discover-playbtn__glyph {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-pill);
+  background-color: var(--backdrop);
+  box-shadow: inset 0 1px 0 var(--material-highlight), var(--shadow-sm);
+  backdrop-filter: blur(10px) saturate(140%);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+}
+
+.discover-card-play {
+  right: 2px;
+  bottom: 2px;
+}
+
+.discover-card-play--top {
+  top: 2px;
+  right: 2px;
+  bottom: auto;
+}
+
+/* Chart cards: play sits top-right, so free the header/name from its footprint. */
+.discover-chartcard__head {
+  padding-right: var(--space-8);
+  gap: var(--space-1);
+}
+
+.discover-chartcard__lines {
+  padding-right: 0;
+}
+
+.discover-chartrow__copy {
+  padding-right: var(--space-8);
+}

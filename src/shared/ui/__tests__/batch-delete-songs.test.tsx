@@ -14,7 +14,6 @@ vi.mock('../../../features/library/widgets/SongEditDialog.js', () => ({ SongEdit
 vi.mock('../../../features/library/widgets/SongInfoDialog.js', () => ({ SongInfoDialog: () => null }))
 vi.mock('../../../features/library/widgets/ManageTagsSheet.js', () => ({ ManageTagsSheet: () => null }))
 vi.mock('../../../features/playlist/widgets/AddToPlaylistSheet.js', () => ({ AddToPlaylistSheet: () => null }))
-vi.mock('../../../features/player/widgets/MiniPlayerVolumePanel.js', () => ({ MiniPlayerVolumePanel: () => null }))
 vi.mock('../GlobalMenu.js', () => ({ GlobalMenu: ({ show, items, onSelect, onClose }: {
   show: boolean; items: Array<{ key: string }>; onSelect(key: string): void; onClose(): void
 }) => show ? <view>{items.map(item => <view key={item.key} data-testid={`song-action-${item.key}`} bindtap={() => { onSelect(item.key); onClose() }} />)}</view> : null }))

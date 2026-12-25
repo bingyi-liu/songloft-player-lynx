@@ -20,7 +20,6 @@ vi.mock('../../library/widgets/SongEditDialog.js', () => ({ SongEditDialog: () =
 vi.mock('../../library/widgets/SongInfoDialog.js', () => ({ SongInfoDialog: () => null }))
 vi.mock('../../library/widgets/ManageTagsSheet.js', () => ({ ManageTagsSheet: () => null }))
 vi.mock('../widgets/AddToPlaylistSheet.js', () => ({ AddToPlaylistSheet: () => null }))
-vi.mock('../../player/widgets/MiniPlayerVolumePanel.js', () => ({ MiniPlayerVolumePanel: () => null }))
 vi.mock('../../../shared/ui/DeleteConfirmDialog.js', () => ({ DeleteConfirmDialog: () => null }))
 // The root overlay and menu builder remain real. Only the anchored surface is
 // replaced; browser checks exercise its measurement and actual rendering.

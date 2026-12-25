@@ -55,6 +55,7 @@ import type { CacheVariant } from '../domain/cache-identity.js'
 import { setLyricPositionProvider, useLyricStore } from './lyric-store.js'
 import { canLoopSegment, canSeekBy, type AbLoop, type PlayerData } from './derive.js'
 import { configureDlnaPlayer, useDlnaStore } from './dlna-store.js'
+import { activePlaybackSource, getRemotePlaybackSource, type PlaybackSourceKind as SourceAdapterKind } from './playback-source.js'
 import { useAppSessionStore } from '../../../store/app-session.js'
 import { endPluginPlayback, startPluginPlayback } from './plugin-audio-effects.js'
 import { resetPluginNotificationLyric } from './plugin-notification-lyric.js'
@@ -264,6 +265,7 @@ function syncNavigation(): void {
     nextQueueIndex: _navigation.peekNext(s.currentIndex, s.playlist.length),
   })
   _prefetchedForIndex = null
+  clearPrefetchTimer()
 }
 
 function markCurrentPlayed(): void {
@@ -1011,6 +1013,8 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
     showAudioTrackSheet: false,
 
     playSong: async (song, queue, options) => {
+      const remote = getRemotePlaybackSource()
+      if (remote) await remote.leaveForLocal()
       invalidateQueueFill()
       const current = get()
       const existing = current.playlist.findIndex((s) => queueSongKey(s) === queueSongKey(song))
@@ -1059,11 +1063,18 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
     },
 
     playQueueIndex: async (index) => {
+      const remote = getRemotePlaybackSource()
+      if (remote) {
+        await remote.playIndex(index)
+        return
+      }
       await playAtIndex(index)
     },
 
     playPlaylist: async (songs, startIndex = 0, context, options) => {
       if (songs.length === 0) return
+      const remote = getRemotePlaybackSource()
+      if (remote) await remote.leaveForLocal()
       startPluginPlayback(options?.pluginOwner)
       // Re-base the background-load generation before any await: callers
       // snapshot it synchronously right after this call to start their own
@@ -1115,6 +1126,11 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
      * actually holds so we can load on demand.
      */
     togglePlay: async (authorize) => {
+      const remote = getRemotePlaybackSource()
+      if (remote) {
+        await remote.togglePlay()
+        return
+      }
       if (useDlnaStore.getState().activeDevice) {
         await useDlnaStore.getState().togglePlay()
         return
@@ -1152,6 +1168,11 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
     },
 
     playNext: async (authorize) => {
+      const remote = getRemotePlaybackSource()
+      if (remote) {
+        await remote.next()
+        return
+      }
       const s = get()
       if (s.playlist.length === 0) return
       const idx = _navigation.next(s.currentIndex, s.playlist.length, true)
@@ -1160,6 +1181,11 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
     },
 
     playPrev: async (authorize) => {
+      const remote = getRemotePlaybackSource()
+      if (remote) {
+        await remote.prev()
+        return
+      }
       const s = get()
       const idx = _navigation.previous(s.currentIndex, s.playlist.length, true)
       if (idx == null || idx === s.currentIndex) return
@@ -1167,6 +1193,11 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
     },
 
     seek: async (positionMs) => {
+      const remote = getRemotePlaybackSource()
+      if (remote) {
+        await remote.seek(positionMs)
+        return
+      }
       updateAbLoopForManualSeek(positionMs)
       if (useDlnaStore.getState().activeDevice) {
         await useDlnaStore.getState().seek(positionMs)
@@ -1206,6 +1237,12 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
 
     setVolume: async (volume) => {
       const clamped = Math.min(100, Math.max(0, Math.round(volume)))
+      const remote = getRemotePlaybackSource()
+      if (remote) {
+        set({ volume: clamped })
+        await remote.setVolume(clamped)
+        return
+      }
       if (useDlnaStore.getState().activeDevice) {
         await useDlnaStore.getState().setVolume(clamped)
         set({ volume: clamped })
@@ -1236,6 +1273,8 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
       set({ playMode: mode })
       if (lastPlayed >= 0) _navigation.markPlayed(lastPlayed)
       syncNavigation()
+      const remote = getRemotePlaybackSource()
+      if (remote) void remote.setMode(mode)
     },
     cyclePlayMode: () => get().setPlayMode(cyclePlayMode(get().playMode)),
     setSpeed: async (rate) => {
@@ -1575,7 +1614,68 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
 // native module posts these over the event channel. `completed` drives
 // play-mode routing via the store's own actions.
 let _prefetchedForIndex: number | null = null
+let _prefetchTimer: ReturnType<typeof setTimeout> | null = null
 let _abLoopJump: { loop: AbLoop; at: number; seek: Promise<void>; resume: boolean } | null = null
+
+function clearPrefetchTimer(): void {
+  if (_prefetchTimer != null) clearTimeout(_prefetchTimer)
+  _prefetchTimer = null
+}
+
+/**
+ * Warm the next track as soon as the current one actually starts (not only at
+ * the 80% mark): the first Range GET resolves the source URL and primes the
+ * backend/browser cache while the current song plays, so pressing "next"
+ * does not wait on a cold plugin resolution. The helper is idempotent per
+ * current index; if the request fails the index is released so the 80% mark
+ * can retry.
+ */
+function prefetchNextTrackForIndex(index: number, delayMs = 0): void {
+  const s = usePlayerStore.getState()
+  if (s.currentIndex !== index || _prefetchedForIndex === index) return
+  const nextIdx = _navigation.peekNext(index, s.playlist.length)
+  const nextSong = nextIdx == null ? undefined : s.playlist[nextIdx]
+  if (!nextSong || isFlvRadioPath(nextSong.url) || cachedSongIdentity(nextSong)) {
+    _prefetchedForIndex = index
+    return
+  }
+  const url = songUrl(nextSong)
+  if (!url) {
+    _prefetchedForIndex = index
+    return
+  }
+  _prefetchedForIndex = index
+  const run = () => {
+    _prefetchTimer = null
+    if (usePlayerStore.getState().currentIndex !== index) {
+      if (_prefetchedForIndex === index) _prefetchedForIndex = null
+      return
+    }
+    // Small Range GET rather than HEAD: HEAD/GET are keyed separately in
+    // OkHttp's response cache, so the subsequent GET the audio engine
+    // fires would never reuse a HEAD entry. A tiny Range (128 KiB) is
+    // enough to complete DNS + TLS + TCP handshake and land the file
+    // header in the cache, without spending real bandwidth on a track the
+    // user might skip.
+    //
+    // The response body is deliberately consumed (via `arrayBuffer()`) so
+    // OkHttp gets to complete-and-cache; an aborted read is discarded.
+    const warmUrl = `${url}${url.includes('?') ? '&' : '?'}warm=1`
+    void fetch(warmUrl, {
+      method: 'GET',
+      headers: { Range: 'bytes=0-131071' },
+    }).then((r) => {
+      if (!r.ok) throw new Error('prefetch failed')
+      return r.arrayBuffer()
+    }).catch(() => {
+      if (_prefetchedForIndex === index) _prefetchedForIndex = null
+    })
+  }
+  if (delayMs > 0) {
+    clearPrefetchTimer()
+    _prefetchTimer = setTimeout(run, delayMs)
+  } else run()
+}
 
 function updateAbLoopForManualSeek(positionMs: number): void {
   const state = usePlayerStore.getState()
@@ -1621,7 +1721,7 @@ function repeatAbLoop(loop: AbLoop, completed = false): void {
 }
 
 audio.on('progress', (e) => {
-  if (useDlnaStore.getState().activeDevice) return
+  if (useDlnaStore.getState().activeDevice || activePlaybackSource() !== 'local') return
   if (usePlayerStore.getState().isAudioTrackSwitching) return
   usePlayerStore.setState((s) => ({
     currentTime: e.positionMs,
@@ -1639,38 +1739,13 @@ audio.on('progress', (e) => {
       else repeatAbLoop(loop)
     }
   }
-  if (
-    s.duration > 0 &&
-    s.currentSong != null && !cachedSongIdentity(s.currentSong) &&
-    e.positionMs > s.duration * 0.8 &&
-    _prefetchedForIndex !== s.currentIndex
-  ) {
-    _prefetchedForIndex = s.currentIndex
-    const nextIdx = _navigation.peekNext(s.currentIndex, s.playlist.length)
-    const nextSong = nextIdx == null ? undefined : s.playlist[nextIdx]
-    if (nextSong && !isFlvRadioPath(nextSong.url) && !cachedSongIdentity(nextSong)) {
-      const url = songUrl(nextSong)
-      if (url) {
-        // Small Range GET rather than HEAD: HEAD/GET are keyed separately in
-        // OkHttp's response cache, so the subsequent GET the audio engine
-        // fires would never reuse a HEAD entry. A tiny Range (128 KiB) is
-        // enough to complete DNS + TLS + TCP handshake and land the file
-        // header in the cache, without spending real bandwidth on a track the
-        // user might skip.
-        //
-        // The response body is deliberately consumed (via `arrayBuffer()`) so
-        // OkHttp gets to complete-and-cache; an aborted read is discarded.
-        void fetch(url, {
-          method: 'GET',
-          headers: { Range: 'bytes=0-131071' },
-        }).then((r) => r.arrayBuffer()).catch(() => {})
-      }
-    }
+  if (s.duration > 0 && s.currentSong != null && e.positionMs > s.duration * 0.8) {
+    prefetchNextTrackForIndex(s.currentIndex)
   }
 })
 
 audio.on('stateChanged', (e) => {
-  if (useDlnaStore.getState().activeDevice) return
+  if (useDlnaStore.getState().activeDevice || activePlaybackSource() !== 'local') return
   switch (e.state) {
     case 'loading':
       usePlayerStore.setState({ isBuffering: true })
@@ -1698,6 +1773,14 @@ audio.on('stateChanged', (e) => {
           void getSongsApi().recordPlayed(started.song.id, usePlayerStore.getState().playbackContext).catch(() => {})
         }
       }
+      {
+        // Start warming the next track once this one is actually audible. A
+        // short delay lets the current song's own lyric request settle first
+        // (both share the source plugin worker) without eating into a typical
+        // listening session's lead time before the user taps Next.
+        const latest = usePlayerStore.getState()
+        if (latest.currentIndex >= 0) prefetchNextTrackForIndex(latest.currentIndex, 600)
+      }
       break
     case 'paused':
       if (usePlayerStore.getState().currentSong?.isLive && _livePlayIntent) {
@@ -1720,7 +1803,7 @@ audio.on('stateChanged', (e) => {
 })
 
 audio.on('error', (e) => {
-  if (useDlnaStore.getState().activeDevice) return
+  if (useDlnaStore.getState().activeDevice || activePlaybackSource() !== 'local') return
   const { currentSong, currentTime, isPlaying } = usePlayerStore.getState()
   if (currentSong?.isLive) {
     if (_livePlayIntent && _flvPlayback?.songId === currentSong.id) {
@@ -2114,9 +2197,30 @@ export function resetLiveActivityForTests(): void {
  * and `loadForSong(undefined)` (no song / no lyric URL) is the store's own
  * reset, so the old manual `clear()` calls are subsumed too.
  */
+let _lyricLoadTimer: ReturnType<typeof setTimeout> | null = null
 usePlayerStore.subscribe((state, prev) => {
   if (state.currentSong === prev.currentSong) return
-  void useLyricStore.getState().loadForSong(state.currentSong)
+  if (_lyricLoadTimer != null) {
+    clearTimeout(_lyricLoadTimer)
+    _lyricLoadTimer = null
+  }
+  const song = state.currentSong
+  if (!song || cachedSongIdentity(song) || song.type !== 'remote' || !song.pluginEntryPath) {
+    void useLyricStore.getState().loadForSong(song)
+    return
+  }
+  // Remote plugin songs resolve their audio URL through the same single-worker
+  // source plugin that serves lyric search. Give the audio `/play` request a
+  // head start so first-song startup never queues behind lyric search; local
+  // and cached songs keep loading lyrics immediately.
+  const songId = song.id
+  _lyricLoadTimer = setTimeout(() => {
+    _lyricLoadTimer = null
+    const current = usePlayerStore.getState().currentSong
+    if (current && current.id === songId) {
+      void useLyricStore.getState().loadForSong(current)
+    }
+  }, 800)
 })
 
 /**
@@ -2272,4 +2376,17 @@ export async function forgetCachedPlayback(identity: CacheIdentity | { namespace
   }
   const next = usePlayerStore.getState()
   await savePlaybackState({ playlist: next.playlist, currentIndex: next.currentIndex, positionMs: next.currentTime, context: next.playbackContext })
+}
+
+
+/**
+ * Apply a mirrored state patch from a remote playback source. Stale patches
+ * from a source that is no longer active are ignored.
+ */
+export function applySourceMirror(
+  kind: SourceAdapterKind,
+  patch: Partial<ReturnType<typeof usePlayerStore.getState>>,
+): void {
+  if (activePlaybackSource() !== kind) return
+  usePlayerStore.setState(patch)
 }

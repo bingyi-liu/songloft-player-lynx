@@ -30,10 +30,13 @@ import { NavIcon } from '../nav/NavIcon.js'
 import { StartupPluginFailure } from '../nav/startup-plugin.js'
 import { activeNavPath, getShellWidth, setLastContentLocation, setLastShellLocation, setNavPaths, setShellWidth, showsMiniPlayer, subscribeShellWidth } from '../nav/shell-navigation.js'
 import type { ContentLocation } from '../nav/shell-navigation.js'
-import { usePluginPlayerBar } from '../../features/jsplugin/data/jsplugin-query.js'
+import { usePluginPlayerBar, usePluginsQuery } from '../../features/jsplugin/data/jsplugin-query.js'
+import { useCastStore } from '../../features/player/store/cast-store.js'
 import { PlaylistDrawer } from '../../features/player/widgets/PlaylistDrawer.js'
 import { getIsScrolled, subscribeIsScrolled } from '../nav/scroll-visibility.js'
 import { getRailCollapsed, subscribeRailCollapsed, toggleRailCollapsed } from './rail-collapse.js'
+import { useBackHandler } from '../nav/use-back-handler.js'
+import { ModalScrim } from '../ui/ModalScrim.js'
 import { LiquidTabIndicator } from './LiquidTabIndicator.js'
 import { useBreakpoint } from '../responsive/useBreakpoint.js'
 import { BackdropBlur } from '../ui/BackdropBlur.js'
@@ -119,6 +122,13 @@ function NavigationShell({ location, hidden, onHtmlTabsChange }: {
     void navigate({ to: '/', search: { launch: true, after: path }, replace: true })
   }, [navigate])
   const shellTabs = useShellNavTabs()
+  const pluginsQuery = usePluginsQuery()
+  const castAvailable = pluginsQuery.data?.plugins.some(p => p.entryPath === 'miot' && p.isActive) === true
+  // Warm the cast target list before the picker opens so opening it never
+  // swaps in a loading state / shifts the sheet.
+  useEffect(() => {
+    if (castAvailable) void useCastStore.getState().loadTargets()
+  }, [castAvailable])
   // The inset follows the same visibility rule as the mini-player.
   const hasSong = usePlayerStore((s) => s.currentSong != null)
   const isPluginPage = pathname.startsWith('/plugin/')
@@ -127,6 +137,7 @@ function NavigationShell({ location, hidden, onHtmlTabsChange }: {
     if (isPluginPage) return () => usePlayerStore.getState().closePlaylistDrawer()
   }, [isPluginPage, pathname])
   const [showMoreTabs, setShowMoreTabs] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
   useEffect(() => {
     const g = globalThis as Record<string, unknown>
     const prev = g.__E2E_SHELL__ as Record<string, unknown> | undefined
@@ -167,6 +178,9 @@ function NavigationShell({ location, hidden, onHtmlTabsChange }: {
   // rather than navigating). The FULL list, not the folded one: a plugin tab
   // hidden behind "More" is still a tab root to the back key.
   const navPaths = destinations.map(d => d.path)
+  const showMenuButton = !isWide && !hidden && navPaths.includes(pathname)
+  useEffect(() => { setMenuOpen(false) }, [pathname, isWide])
+  useBackHandler(menuOpen, () => { setMenuOpen(false); return true })
 
   // Written during render, matching how `LibraryPage` records its search — the
   // shell re-renders on every navigation, so there is nothing an effect would add.
@@ -195,6 +209,7 @@ function NavigationShell({ location, hidden, onHtmlTabsChange }: {
   })()
 
   const go = (dest: NavDestination) => {
+    setMenuOpen(false)
     if (dest.plugin) {
       // `tab: true` — the plugin opens chromeless (no topbar), like Flutter's
       // plugin_tab_page; see the route's validateSearch in router.tsx.
@@ -206,7 +221,7 @@ function NavigationShell({ location, hidden, onHtmlTabsChange }: {
     }
   }
 
-  const renderTab = (dest: NavDestination, active: boolean) => (
+  const renderTab = (dest: NavDestination, active: boolean, variant: 'rail' | 'drawer' = 'rail') => (
     <view
       key={dest.path}
       className={active ? 'nav-item nav-item--active' : 'nav-item'}
@@ -220,7 +235,14 @@ function NavigationShell({ location, hidden, onHtmlTabsChange }: {
         <view className='nav-item__icon'>
           {dest.plugin
             ? <PluginTabIcon tab={dest.plugin} active={active} stableTint={stableTabTint} />
-            : <NavIcon name={dest.icon} active={active} stableTint={stableTabTint} />}
+            : (
+              <NavIcon
+                name={dest.icon}
+                active={active}
+                stableTint={stableTabTint}
+                inactiveColor={variant === 'drawer' ? ICON_COLORS.content : ICON_COLORS.contentMuted}
+              />
+            )}
         </view>
         <text className='nav-item__label'>
           {dest.plugin ? dest.plugin.name : t(dest.labelKey)}
@@ -241,7 +263,7 @@ function NavigationShell({ location, hidden, onHtmlTabsChange }: {
    * rail is now a single icon column whose spacing comes from the rows alone.
    */
   const renderRailItems = () =>
-    destinations.map(dest => renderTab(dest, litPath === dest.path))
+    destinations.map(dest => renderTab(dest, litPath === dest.path, 'rail'))
 
   /**
    * Narrow bottom bar: the first {@link NAV_REAL_SLOTS} destinations, plus a
@@ -250,7 +272,7 @@ function NavigationShell({ location, hidden, onHtmlTabsChange }: {
    * the Flutter `barSelectedIndex = _mobileRealSlots` behaviour.
    */
   const renderBottomBarItems = () => {
-    const items = navVisibleDests.map(dest => renderTab(dest, litPath === dest.path))
+    const items = navVisibleDests.map(dest => renderTab(dest, litPath === dest.path, 'drawer'))
     if (!isNavFolding) return items
     const moreActive = litPath != null && !navVisibleDests.some(dest => dest.path === litPath)
     items.push(
@@ -275,7 +297,7 @@ function NavigationShell({ location, hidden, onHtmlTabsChange }: {
     <view
       className={isWide
         ? `shell shell--wide${railCollapsed ? ' shell--rail-collapsed' : ''}`
-        : `shell shell--narrow${withMini ? ' shell--with-mini' : ''}${scrolled ? ' shell--scrolled' : ''}`}
+        : `shell shell--narrow${withMini ? ' shell--with-mini' : ''}${scrolled ? ' shell--scrolled' : ''}${showMenuButton ? ' shell--menu' : ''}${menuOpen ? ' shell--menu-open' : ''}`}
       data-testid='shell-root'
       style={hidden ? { display: 'none' } : undefined}
       bindlayoutchange={onLayoutChange}
@@ -341,6 +363,30 @@ function NavigationShell({ location, hidden, onHtmlTabsChange }: {
         )
         : null}
 
+      {showMenuButton
+        ? (
+          <view
+            className='shell__menu-btn'
+            bindtap={() => setMenuOpen(open => !open)}
+            accessibility-element={true}
+            accessibility-label={t(menuOpen ? 'nav.closeMenu' : 'nav.menu')}
+            data-testid='shell-menu-button'
+          >
+            <Icon name={menuOpen ? 'x' : 'menu'} size={22} color={ICON_COLORS.content} />
+          </view>
+        )
+        : null}
+
+      {menuOpen && !isWide
+        ? (
+          <ModalScrim
+            className='shell__menu-scrim'
+            bindtap={() => setMenuOpen(false)}
+            data-testid='shell-menu-scrim'
+          />
+        )
+        : null}
+
       <view className='shell__content'>
         <view className='shell__body' id='songloft-backdrop' flatten={false}>
           <StartupPluginFailure.Provider value={onStartupPluginFailed}>
@@ -366,10 +412,19 @@ function NavigationShell({ location, hidden, onHtmlTabsChange }: {
             <view className='shell__bottombar'>
               <LiquidTabIndicator key={indicatorSlotCount} index={indicatorSlotIndex} count={indicatorSlotCount} backdrop={(
                 <>
-                  <BackdropBlur className='ui-backdrop-blur--pill' />
+                  <BackdropBlur className='ui-backdrop-blur--menu' />
                   <view className='ui-capsule-material' style={capsuleMaterialStyle} flatten={false} accessibility-element={false} />
+                  <view className='dock-sheet' />
                 </>
               )}>
+                <view className='shell__drawer-head'>
+                  <image
+                    className='shell__drawer-brand-icon'
+                    src={hostAssetUrl('app_icon.png')}
+                    mode='aspectFit'
+                  />
+                  <text className='shell__drawer-brand-text'>Songloft</text>
+                </view>
                 {renderBottomBarItems()}
               </LiquidTabIndicator>
             </view>

@@ -2,50 +2,41 @@ import { useTranslation } from 'react-i18next'
 
 import type { Song } from '../../../models/song.js'
 import { Icon, ICON_COLORS } from '../../../shared/ui/Icon.js'
-import { SongMetadataLink } from '../../library/widgets/SongMetadataLink.js'
 import { PlayerMoreMenu } from './PlayerMoreMenu.js'
+import { useCastStore } from '../store/cast-store.js'
+import { usePluginsQuery } from '../../jsplugin/data/jsplugin-query.js'
 
 export interface PlayerTopBarProps {
   song: Song
-  /** Wide layouts show "Now Playing"; narrow ones show the album (see below). */
-  isWide: boolean
-  metadataLinks: boolean
   onClose: () => void
   /** Opens the sleep-timer sheet, reached from the overflow menu. */
   onOpenSleepTimer: () => void
   /** True while a sleep timer is running, so the menu can flag it. */
   timerActive: boolean
-  /** Countdown text, rendered beside the overflow button when a timer is set. */
-  timerLabel?: string
 }
 
 /**
- * `[collapse ⌄ | title | more ⋯]`, mirroring the Flutter player's top bar.
+ * `[collapse ⌄ | device switch | more ⋯]` — three fixed slots.
  *
- * Everything that used to live up here — speed, sleep timer, cast, queue — moved
- * down to the transport and tool rows, which is what Flutter does and what makes the
- * row legible: five icon buttons crowded against the album name is a toolbar, not a
- * header.
- *
- * The middle slot differs by width for the same reason it does in Flutter: narrow
- * layouts show the **album**, because the song title is already directly below the
- * cover and repeating it wastes the one line available; wide layouts have the title
- * off in the left column, so the header states what the screen is instead.
+ * The song metadata lives below the artwork; the top bar carries only navigation
+ * and the playback target so the device switch stays horizontally centered
+ * between two equal 44px icon buttons.
  */
 export function PlayerTopBar({
   song,
-  isWide,
-  metadataLinks,
   onClose,
   onOpenSleepTimer,
   timerActive,
-  timerLabel,
 }: PlayerTopBarProps) {
   const { t } = useTranslation()
-  const album = song.album?.trim()
+  const casting = useCastStore(s => s.casting)
+  const castName = useCastStore(s => s.targetName || s.device?.name || '')
+  const plugins = usePluginsQuery()
+  const canCast = plugins.data?.plugins.some(p => p.entryPath === 'miot' && p.isActive) === true
+  const targetLabel = casting ? (castName || t('cast.speakerFallback')) : t('cast.localShort')
 
   return (
-    <view className='full-player__topbar'>
+    <view className='full-player__topbar' data-testid='full-player-topbar'>
       <view
         className='full-player__icon-btn'
         bindtap={onClose}
@@ -56,24 +47,27 @@ export function PlayerTopBar({
         <Icon name='chevron-down' size={22} color={ICON_COLORS.content} />
       </view>
 
-      {!isWide && album
-        ? <SongMetadataLink song={song} field='album' className='full-player__album' enabled={metadataLinks} />
-        : <text className='full-player__eyebrow'>{t('player.nowPlaying')}</text>}
-
-      <view className='full-player__topbar-end'>
-        {timerActive
+      <view className='full-player__topbar-center'>
+        {casting || canCast
           ? (
-            /*
-             * Narrow topbars have no room for "Timer: 2h 30min left" — the text
-             * runs into the close button on 320px screens. Wide layouts get the
-             * full label; narrow ones get the moon glyph, which says "timer is
-             * on" and the detail is one tap away in the overflow menu.
-             */
-            isWide
-              ? <text className='full-player__timer-remaining'>{timerLabel}</text>
-              : <text className='full-player__timer-glyph'>🌙</text>
+            <view
+              id='cast-anchor-player'
+              className='full-player__cast-pill'
+              bindtap={() => useCastStore.getState().openPicker('cast-anchor-player')}
+              accessibility-element={true}
+              accessibility-label={`${casting ? t('cast.switchDevice') : t('cast.playToSpeaker')} · ${targetLabel}`}
+              data-testid={casting ? 'full-player-cast-pill' : 'full-player-cast-entry'}
+            >
+              <Icon name={casting ? 'speaker' : 'phone'} size={16} color={ICON_COLORS.primary} />
+              <text className='full-player__cast-pill-name' text-maxline='1'>{targetLabel}</text>
+              {casting ? <view className='full-player__cast-pill-dot' /> : null}
+              <Icon name='chevron-down' size={12} color={ICON_COLORS.contentMuted} />
+            </view>
           )
           : null}
+      </view>
+
+      <view className='full-player__topbar-end'>
         <PlayerMoreMenu song={song} onOpenSleepTimer={onOpenSleepTimer} timerActive={timerActive} />
       </view>
     </view>

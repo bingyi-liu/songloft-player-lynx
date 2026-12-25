@@ -152,7 +152,7 @@ import { getPlatformCapabilities } from './native/platform-capabilities.js'
     resolveRouteBack(pathname, {
       navPaths: getNavPaths(),
       lastShellLocation: getLastShellLocation(),
-      lastLibrarySearch: getLastLibrarySearch(),
+      lastLibraryTab: getLastLibrarySearch().tab,
     }),
   navPaths: () => getNavPaths(),
   exitArmed: () => isExitArmed(Date.now()),

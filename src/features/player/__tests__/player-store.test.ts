@@ -1484,3 +1484,19 @@ test('remote next revalidates its lease after loading before it starts audio', a
     play.mockRestore()
   }
 })
+
+test('remote plugin songs defer lyric fetch so the audio request reaches the source plugin first', async () => {
+  const remote = {
+    ...song(90, 30),
+    type: 'remote' as const,
+    pluginEntryPath: 'lxmusic',
+    lyricUrl: '/api/v1/songs/90/lyric',
+  }
+  await usePlayerStore.getState().playPlaylist([remote])
+  await flush()
+  expect(lyricStore.loadForSong).not.toHaveBeenCalled()
+  await vi.advanceTimersByTimeAsync(799)
+  expect(lyricStore.loadForSong).not.toHaveBeenCalled()
+  await vi.advanceTimersByTimeAsync(1)
+  expect(lyricStore.loadForSong).toHaveBeenCalledWith(expect.objectContaining({ id: 90 }))
+})
