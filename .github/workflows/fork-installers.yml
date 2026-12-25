@@ -1,0 +1,206 @@
+name: Fork Installers
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: GitHub Release tag
+        required: true
+        default: install-v2.13.16
+        type: string
+
+permissions:
+  contents: write
+
+env:
+  SONGLOFT_BUILD_METADATA: ${{ github.workspace }}/.build/version.json
+  SONGLOFT_TEST_BRIDGE: "false"
+
+jobs:
+  prepare:
+    name: Build shared Lynx bundles
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.15.1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Prepare build metadata
+        run: node scripts/prepare-build.mjs
+
+      - run: pnpm run typecheck
+
+      - name: Build shared JS bundles
+        run: |
+          set -euo pipefail
+          pnpm run desktop:build --without-probe
+          mv dist/desktop-build.json .build/desktop-build.json
+          ls -lh dist dist/web
+
+      - name: Upload shared bundles and metadata
+        uses: actions/upload-artifact@v4
+        with:
+          name: js-bundles
+          path: |
+            dist/
+            .build/version.json
+            .build/native-host.json
+            .build/bundle-host.json
+            .build/desktop-build.json
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+
+  web:
+    name: Web (${{ matrix.mode }})
+    needs: prepare
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [standalone, embedded]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.15.1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: js-bundles
+
+      - name: Assemble and verify Web archive
+        env:
+          MODE: ${{ matrix.mode }}
+        run: |
+          set -euo pipefail
+          EXTRA=()
+          PLATFORM=web
+          if [ "$MODE" = embedded ]; then
+            EXTRA=(--embedded)
+            PLATFORM=web-embedded
+          fi
+          node scripts/copy-bundle-web.mjs "${EXTRA[@]}" --out-dir ".build/web-$MODE"
+          cp .build/version.json ".build/web-$MODE/version.json"
+          tar -czf "songloft-lynx-web-$MODE.tar.gz" -C ".build/web-$MODE" .
+          python3 scripts/verify-package.py "$PLATFORM" "songloft-lynx-web-$MODE.tar.gz" .build/version.json
+          ls -lh "songloft-lynx-web-$MODE.tar.gz"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-web-${{ matrix.mode }}
+          path: songloft-lynx-web-${{ matrix.mode }}.tar.gz
+          if-no-files-found: error
+          retention-days: 7
+
+  android:
+    name: Android APK (standard)
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: js-bundles
+
+      - name: Copy Lynx bundle into Android assets
+        run: node scripts/copy-bundle-android.mjs
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools platforms;android-34 build-tools;34.0.0 ndk;27.2.12479018
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build sideload APK (debug-signed release build)
+        working-directory: android
+        run: ./gradlew --no-daemon :app:assembleRelease
+
+      - name: Package and verify APK
+        run: |
+          set -euo pipefail
+          PACKAGE="songloft-lynx-android.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "$PACKAGE"
+          python3 scripts/verify-package.py android "$PACKAGE" .build/version.json --variant standard
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose "$PACKAGE"
+          ls -lh "$PACKAGE"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-android-standard
+          path: songloft-lynx-android.apk
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    name: Publish install packages
+    needs: [prepare, web, android]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: release-*
+          path: release-files
+          merge-multiple: true
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: js-bundles
+          path: shared-build
+
+      - name: Collect assets and checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp shared-build/.build/version.json release-files/version.json
+          cd release-files
+          sha256sum ./* > checksums.txt
+          ls -lh
+          cat checksums.txt
+
+      - name: Publish GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" release-files/* --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$RELEASE_TAG" release-files/* \
+              --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" \
+              --title "Songloft Player (Lynx) 安装包 $RELEASE_TAG" \
+              --notes $'GitHub Actions 从定制分支构建的 player-lynx 客户端安装包：\n\n- Android APK（standard，debug 签名，可直接侧载）\n- Web standalone / embedded 压缩包\n\n注：APK 为本地调试签名版本，仅用于个人侧载测试。'
+          fi
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json url,assets
